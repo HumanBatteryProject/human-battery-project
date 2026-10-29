@@ -296,14 +296,19 @@ strong{font-weight:600;color:#fff}
   padding-inline:16px;
   margin-block:clamp(2.6rem,8vw,4rem) clamp(2.2rem,7vw,3.5rem);
   line-height:0;
- /* SIZE, from the reference. The mark was running the full width of the
-    viewport, which reads as a banner rather than a mark. The reference puts
-    it at about a quarter of the width on a laptop, so the cap is 380px and
-    it scales down on a phone to a width that still reads. Centred, with the
-    field around it doing the work. */
+ /* SIZE. The mark is the same width here as on the loading screen,
+    min(620px,86vw), on purpose: the loader lands the mark face-on and fades,
+    and the hero mark is what is underneath it. At the old cap of 380px the
+    mark visibly shrank at that handoff, and on a wide screen it read as a
+    small label in a large field. One width for both means the mark holds its
+    size as the page appears. 620px is 43% of a 1440px laptop and a third of
+    a 1920px monitor; on a 390px phone 86vw is 335px, inside the 358px the
+    16px gutters leave. The clear-space arithmetic below was done at the
+    800px cap and still holds at 620px, because every margin scales with the
+    rendered width. Centred, with the field around it doing the work. */
  text-align:center
 }
-.landing-mark img,.landing-mark .mk{width:clamp(220px,26vw,380px);margin-inline:auto}
+.landing-mark img,.landing-mark .mk{width:min(620px,86vw);margin-inline:auto}
 /* The column exists to hold body copy at a readable measure. The home hero has
    no body copy in it any more, only the wordmark, so on this page it gets out
    of the way. /science still uses the 640px column. */
