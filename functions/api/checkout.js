@@ -173,7 +173,7 @@ async function programCheckout({ env, request, planKey, email, code, dryRun, str
     apiVersion: API_VERSION, httpClient: Stripe.createFetchHttpClient(),
   });
 
-  // TAX BEFORE THE SESSION, NOT AFTER. Ruled 2026-09-29: the program is $249.99
+  // TAX BEFORE THE SESSION, NOT AFTER. Ruled 2026-09-29: the program is $149.99
   // plus local tax in the participant's state. If tax cannot be calculated this
   // refuses, rather than creating a session that charges the bare price, because
   // an untaxed checkout looks exactly like a working one.

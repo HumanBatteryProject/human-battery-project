@@ -1,7 +1,7 @@
 /**
  * Sales tax, which the program charges on top of the price.
  *
- * Ruled 2026-09-29: the program is $249.99 PLUS local tax in the participant's
+ * Ruled 2026-09-29: the program is $149.99 PLUS local tax in the participant's
  * own state.
  *
  * WHY THERE IS NO RATE TABLE IN THIS FILE. Fifty states, thousands of local
@@ -57,7 +57,7 @@ export function taxState(env) {
  * The Checkout Session fields that make Stripe calculate and collect tax.
  *
  * REFUSES rather than returning an untaxed session. A checkout that silently
- * charges $249.99 with no tax line, in a state where tax is due, is a liability
+ * charges $149.99 with no tax line, in a state where tax is due, is a liability
  * that looks exactly like a working checkout.
  */
 export function taxParams(env) {

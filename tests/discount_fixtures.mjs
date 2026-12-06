@@ -24,30 +24,27 @@ console.log('\nThe ruled case: 20 percent, on the plan that survived the reprici
 // with the new price, so the same rounding rule is exercised on two payments.
 const q = quote({ planKey: 'two_payments', dayZero: '2026-10-15',
                   discount: { kind: 'percent', amount: 20, name: 'Launch 20' } });
-eq('the list price is $249.99', q.list, '$249.99');
-eq('$50.00 comes off', q.discount_off, '$50.00');
-eq('leaving $199.99', q.charged, '$199.99');
-eq('installment 1 is $100.00', q.installments[0].amount, '$100.00');
-eq('installment 2 is $99.99', q.installments[1].amount, '$99.99');
-eq('and they sum to the discounted total', q.installments_sum_cents, 19999);
+eq('the list price is $149.99', q.list, '$149.99');
+eq('$30.00 comes off', q.discount_off, '$30.00');
+eq('leaving $119.99', q.charged, '$119.99');
+eq('installment 1 is $60.00', q.installments[0].amount, '$60.00');
+eq('installment 2 is $59.99', q.installments[1].amount, '$59.99');
+eq('and they sum to the discounted total', q.installments_sum_cents, 11999);
 ok('the quote balances', quoteBalances(q) === true);
-// The rounding rule matters. Flooring, which the module used before discounts
-// existed, gives 266.66 / 266.66 / 266.68: a cent different from what was ruled,
-// in the direction that charges the last installment more.
-// Rounding, not flooring. On $199.99 over two, rounding gives 100.00 then 99.99;
-// flooring gives 99.99 then 100.00, moving the odd cent to the last installment.
+// Rounding, not flooring. On $119.99 over two, rounding gives 60.00 then 59.99;
+// flooring gives 59.99 then 60.00, moving the odd cent to the last installment.
 ok('flooring would NOT have produced the ruled amounts',
-   JSON.stringify([9999, 10000]) !== JSON.stringify(installmentAmounts('two_payments', 19999)));
+   JSON.stringify([5999, 6000]) !== JSON.stringify(installmentAmounts('two_payments', 11999)));
 
 console.log('\nThe same discount on the other two plans');
 const full = quote({ planKey: 'paid_in_full', discount: { kind: 'percent', amount: 20 } });
-eq('pay in full becomes $199.99', full.installments[0].amount, '$199.99');
+eq('pay in full becomes $119.99', full.installments[0].amount, '$119.99');
 
 console.log('\nThe undiscounted amounts did not change');
-eq('two payments at list are still $125.00, $124.99',
-   installmentAmounts('two_payments').join(','), '12500,12499');
-eq('and still sum to $249.99',
-   installmentAmounts('two_payments').reduce((a, b) => a + b, 0), 24999);
+eq('two payments at list are still $75.00, $74.99',
+   installmentAmounts('two_payments').join(','), '7500,7499');
+eq('and still sum to $149.99',
+   installmentAmounts('two_payments').reduce((a, b) => a + b, 0), 14999);
 
 console.log('\nEvery discounted total still sums, for every plan and every percent');
 let mismatches = [];
@@ -62,15 +59,19 @@ ok('300 plan and percent combinations all sum to the discounted total',
    mismatches.length === 0, mismatches.slice(0, 6).join(', '));
 
 console.log('\nFixed amounts');
-eq('$100 off the program leaves $149.99',
-   quote({ planKey: 'paid_in_full', discount: { kind: 'fixed', amount: 10000 } }).charged, '$149.99');
+// WATCH THIS ONE ON THE NEXT REPRICE. Until 2026-12-06 the list price was
+// $249.99 and this case expected $149.99, which is now the list price itself. A
+// search-and-replace sweep over the old price could not see it, because the
+// stale expectation had become the correct headline. Derive it, do not match it.
+eq('$100 off the program leaves $49.99',
+   quote({ planKey: 'paid_in_full', discount: { kind: 'fixed', amount: 10000 } }).charged, '$49.99');
 eq('a fixed discount larger than the price makes it free, never negative',
    quote({ planKey: 'paid_in_full', discount: { kind: 'fixed', amount: 500000 } }).charged, '$0.00');
 eq('100 percent makes it free',
    quote({ planKey: 'two_payments', discount: { kind: 'percent', amount: 100 } }).charged, '$0.00');
 
 console.log('\nA percent is whole percent, and a bad discount is refused');
-eq('20 percent of $249.99 is $50.00', discountCents(24999, 'percent', 20), 5000);
+eq('20 percent of $149.99 is $30.00', discountCents(14999, 'percent', 20), 3000);
 // A percent stored as 0.2 and read as 20 is the same class of error as dollars
 // read as cents, so a fraction must not be accepted as a percent.
 for (const [label, fn] of [

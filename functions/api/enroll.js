@@ -2,7 +2,7 @@
 //
 // Turns a chosen payment option into ONE entitlement and the right number of
 // scheduled charges. Repriced 29 September: two options, both for the same
-// $249.99 before tax,
+// $149.99 before tax,
 // and the program entitlement begins on Day 1 for every option.
 //
 // WHY THE DATABASE IS AUTHORITATIVE AND STRIPE IS NOT. The schedule is written

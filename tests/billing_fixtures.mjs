@@ -29,30 +29,30 @@ const ok = (name, cond, detail) => {
 const eq = (name, got, want) => ok(name, got === want, `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 
 console.log('\nThe price, confirmed 26 September');
-eq('the program price is $249.99', PROGRAM_TOTAL_CENTS, 24999);
-eq('and formats as $249.99', money(PROGRAM_TOTAL_CENTS), '$249.99');
+eq('the program price is $149.99', PROGRAM_TOTAL_CENTS, 14999);
+eq('and formats as $149.99', money(PROGRAM_TOTAL_CENTS), '$149.99');
 // Two options since the 2026-09-29 repricing. The third went with it.
 eq('there are exactly two options', Object.keys(PLANS).length, 2);
 
-console.log('\nEvery option totals exactly $249.99, before tax');
+console.log('\nEvery option totals exactly $149.99, before tax');
 for (const key of Object.keys(PLANS)) {
   const amounts = installmentAmounts(key);
   const sum = amounts.reduce((a, b) => a + b, 0);
-  eq(`${key} sums to 24999 cents`, sum, 24999);
+  eq(`${key} sums to 14999 cents`, sum, 14999);
   ok(`${key} has no zero or negative installment`, amounts.every((a) => a > 0), JSON.stringify(amounts));
 }
 
 console.log('\nThe amounts are the ruled amounts');
-ok('pay in full is one payment of $249.99',
-   JSON.stringify(installmentAmounts('paid_in_full')) === JSON.stringify([24999]));
-// $249.99 does not divide in two. The ruled price is the TOTAL, so the odd cent
-// sits on the first payment. Two payments of $124.99 would total $249.98, a cent
+ok('pay in full is one payment of $149.99',
+   JSON.stringify(installmentAmounts('paid_in_full')) === JSON.stringify([14999]));
+// $149.99 does not divide in two. The ruled price is the TOTAL, so the odd cent
+// sits on the first payment. Two payments of $74.99 would total $149.98, a cent
 // under the price that was set.
-ok('two payments are $125.00 and $124.99',
-   JSON.stringify(installmentAmounts('two_payments')) === JSON.stringify([12500, 12499]),
+ok('two payments are $75.00 and $74.99',
+   JSON.stringify(installmentAmounts('two_payments')) === JSON.stringify([7500, 7499]),
    JSON.stringify(installmentAmounts('two_payments')));
-ok('and they sum to exactly $249.99',
-   installmentAmounts('two_payments').reduce((a, b) => a + b, 0) === 24999);
+ok('and they sum to exactly $149.99',
+   installmentAmounts('two_payments').reduce((a, b) => a + b, 0) === 14999);
 
 console.log('\nThe days are the ruled days, counted from the start date');
 eq('pay in full falls on Day 1', JSON.stringify(PLANS.paid_in_full.days), '[1]');
@@ -75,16 +75,16 @@ eq('Day 45 from 1 December crosses the year end',
 
 console.log('\nThe schedule is shown in full, with real money strings');
 const sum = planSummary('two_payments', '2026-10-15');
-eq('the summary states the total', sum.total, '$249.99');
+eq('the summary states the total', sum.total, '$149.99');
 eq('and lists two rows', sum.schedule.length, 2);
 ok('every row carries a day, an amount and a due date',
    sum.schedule.every((r) => r.program_day && r.amount && r.due_on));
-// The FIRST row carries the odd cent now, because $249.99 over two rounds to
-// $125.00 and the last installment takes what is left.
-eq('the last row is the one that absorbs the remainder', sum.schedule[1].amount, '$124.99');
+// The FIRST row carries the odd cent now, because $149.99 over two rounds to
+// $75.00 and the last installment takes what is left.
+eq('the last row is the one that absorbs the remainder', sum.schedule[1].amount, '$74.99');
 ok('a summary with no start date still shows the amounts',
    JSON.stringify(planSummary('two_payments', null).schedule.map((r) => r.amount))
-     === JSON.stringify(['$125.00', '$124.99']));
+     === JSON.stringify(['$75.00', '$74.99']));
 
 console.log('\nA bad plan or a bad date is refused, not guessed');
 for (const [name, fn] of [
@@ -197,7 +197,14 @@ for (const p of ['/portal/', '/portal/index.html', '/portal/log', '/portal/labs'
 console.log('\nThe page a buyer reads matches the code that charges them');
 const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   .replace(/\s+/g, ' ');
-ok('the page states the total as $249.99', /\$249\.99/.test(page));
+// Derived from the code rather than written as a literal. On 2026-12-06 a price
+// sweep updated this check's LABEL to $149.99 and left the regex matching
+// $249.99, because the regex is backslash-escaped and a search for "$249.99"
+// does not find "\$249\.99". The check went on passing against the old price
+// while describing the new one. Built from money() there is nothing to miss.
+const headline = money(PROGRAM_TOTAL_CENTS);
+ok(`the page states the total as ${headline}`,
+   page.includes(headline), `looked for ${headline}`);
 // The price is pre-tax and every surface that shows it has to say so.
 ok('and says the tax is added on top', /plus sales tax in your state/i.test(page));
 ok('the page names no day 30 or day 60, which the old copy did',

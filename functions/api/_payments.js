@@ -14,16 +14,16 @@
 export const CURRENCY = 'usd';
 
 // Single source of truth. Must match cohorts.price_cents in the database.
-export const PROGRAM_TOTAL_CENTS = 24999; // $249.99. Lives here rather than in program_settings only because Stripe needs it at request time.
+export const PROGRAM_TOTAL_CENTS = 14999; // $149.99. Lives here rather than in program_settings only because Stripe needs it at request time.
 
-// TAX IS NOT IN THE TOTAL. The program is $249.99 plus whatever sales tax the
+// TAX IS NOT IN THE TOTAL. The program is $149.99 plus whatever sales tax the
 // participant's own state charges, so the number above is the pre-tax price and
 // every surface that shows it has to say "plus tax". Tax is calculated by Stripe
 // at checkout from the address the participant enters, never by us: a rate table
 // in this repository would be stale the first time a state changed one.
 // See functions/api/_tax.js.
 
-// The two options. Both are the SAME $249.99 before tax; only the timing differs.
+// The two options. Both are the SAME $149.99 before tax; only the timing differs.
 // Day 1 is the participant's start date, so Day N is day_zero + (N - 1) days.
 //
 // WHY THE DAY NUMBERS ARE HERE AND NOT AN INTERVAL. The old version billed every
@@ -53,14 +53,14 @@ export const PLANS = {
 //
 // WHY ROUNDED AND NOT FLOORED. Both answers were ruled explicitly, and only
 // rounding gives both:
-//   $249.99 over 2  ->  125.00, 124.99   (floor gives 124.99, 125.00)
-//   $199.99 over 2  ->  100.00,  99.99   (the 20 percent discount case)
+//   $149.99 over 2  ->  75.00, 74.99   (floor gives 74.99, 75.00)
+//   $119.99 over 2  ->  60.00,  59.99   (the 20 percent discount case)
 // Flooring would move the odd cent from the last installment to the first, which
 // is a schedule a cent different from the one that was ruled.
 //
-// NOTE ON THE HEADLINE. Two payments of $124.99 would total $249.98, a cent under
-// the $249.99 price. The total is what was ruled, so the first installment
-// carries the odd cent and the schedule is $125.00 then $124.99.
+// NOTE ON THE HEADLINE. Two payments of $74.99 would total $149.98, a cent under
+// the $149.99 price. The total is what was ruled, so the first installment
+// carries the odd cent and the schedule is $75.00 then $74.99.
 //
 // totalCents is a parameter so a discounted total splits by the same rule. Two
 // different splitters, one for list price and one for discounted, is how the

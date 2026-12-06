@@ -526,7 +526,7 @@ MAINTENANCE PLAN
 
 Use the results to determine what you continue after Day 90.
 
-The goal is to make the $1,000 program feel tangible before displaying the price.
+The goal is to make the $149.99 program feel tangible before displaying the price.
 
 ⸻
 
@@ -540,7 +540,7 @@ THE HUMAN BATTERY PROJECT
 
 90 DAYS
 
-$1,000
+$149.99
 
 Clearly separate:
 
@@ -556,7 +556,7 @@ If an exact laboratory cost is available in the existing code/content, display i
 
 If not, do NOT invent one.
 
-Explain clearly what the $1,000 includes.
+Explain clearly what the $149.99 includes.
 
 Include payment options if they already exist.
 
@@ -674,7 +674,7 @@ When can I start?
 
 Is enrollment always open?
 
-What does the $1,000 include?
+What does the $149.99 include?
 
 Are laboratory costs included?
 

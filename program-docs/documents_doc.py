@@ -287,9 +287,11 @@ DOC = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
     <p>Says: <i>"in two payments of $500 at enrollment and at day thirty, or in
     three payments of approximately $333 at enrollment, day thirty and day
     sixty."</i></p>
-    <p>Both schedules are wrong and the amounts are not approximate. Two payments
-    fall on Day 1 and Day 45. Three fall on Day 1, Day 31 and Day 61, at $333.33,
-    $333.33 and $333.34, which is what the software will actually charge.</p>
+    <p>Every number in that sentence is wrong, and so is the shape of it. There
+    is no payment plan at all. The program is one payment of $149.99 before tax,
+    charged once when the participant starts, and that is the only way to buy it.
+    There is no two-payment option, no three-payment option, and no instalment to
+    fall due later, so the sentence describes obligations that cannot arise.</p>
   </div>
 
   <div class="box gap">

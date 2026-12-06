@@ -292,10 +292,10 @@ DOC = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
   <h2>Already settled, for the record</h2>
   <table>
     <tr><th>Decision</th><th>Where it stands</th></tr>
-    <tr><td>Program price</td><td>{e(money(settings.get('program_price_cents','100000')))}, confirmed 26 September. Three payment options, all totalling it.</td></tr>
+    <tr><td>Program price</td><td>{e(money(settings.get('program_price_cents','14999')))} plus sales tax, repriced 6 December. ONE payment. There is no payment plan.</td></tr>
     <tr><td>Founding price</td><td>None. Replaced by discounts you create.</td></tr>
     <tr><td>Cohorts</td><td>None. Every participant is an N of 1.</td></tr>
-    <tr><td>Continuing membership</td><td>{e(money(settings.get('continuation_monthly_cents','3999')))} monthly or {e(money(settings.get('continuation_annual_cents','34900')))} annual.</td></tr>
+    <tr><td>Continuing membership</td><td>{e(money(settings.get('continuation_monthly_cents','999')))} monthly or {e(money(settings.get('continuation_annual_cents','7999')))} annual.</td></tr>
     <tr><td>Day 90 if nobody acts</td><td>{e(settings.get('day_90_default','lapse'))}. Nothing converts silently.</td></tr>
     <tr><td>Automatic changes</td><td>review_all. Nothing reaches a participant without you.</td></tr>
     <tr><td>Weekly recovery plan</td><td>Four weeks, confirmed.</td></tr>

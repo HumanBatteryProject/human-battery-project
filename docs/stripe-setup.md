@@ -2,23 +2,37 @@
 
 ## The one architectural decision
 
-The program fee is **$1,000 total for cohort 01, and it ends at day 90.** That makes it a *payment plan*, not a subscription. Stripe's own documentation draws the line clearly: payment plans finance a single purchase and stop when the balance reaches zero; subscriptions pay for continued access and run until someone cancels.
+**Repriced 2026-12-06. The program is ONE payment of $149.99 before tax, and
+there is no payment plan.** Not paid in full as one option among several: one
+charge is the only way to buy the program.
 
-Building this as a plain subscription is the most common way it gets done wrong, and the failure mode is that clients keep getting charged after the program ends.
-
-How it's handled here: installment plans use a recurring price, and `invoice.paid` counts how many invoices have been paid. On the final installment the webhook cancels the subscription. Nothing depends on anyone remembering.
-
-| Plan | Charges | Timing |
+| What | Charge | Timing |
 |---|---|---|
-| Paid in full | $1,000 × 1 | At checkout |
-| Two payments | $500 × 2 | At checkout, then day 30 |
-| Three payments | $333.33, $333.33, $333.34 | At checkout, then day 30 and day 60 |
+| The 90 day program | $149.99 × 1 | Once, at checkout |
+| Continuing membership, monthly | $9.99 | Every month after day 90, until cancelled |
+| Continuing membership, annual | $79.99 | Once a year, billed up front |
 
-Installments are billed on the client's **day 30 and day 60**, not on the 1st of the month. Calendar billing means someone who enrolls on the 26th pays again five days later, which forces proration and turns into refund arguments. Because a cohort has one fixed start date, everyone's day 30 is the same date anyway, the tidiness without the edge case.
+All three are before tax. Stripe Tax adds state and local tax from the address
+entered at checkout. See `functions/api/_tax.js`.
 
-The final payment lands a month before the program ends, so you are never chasing money from someone who has already finished.
+**The program is a one-off charge; continuation is a real subscription.** That is
+the whole distinction, and it is now carried by two Stripe modes rather than by
+counting invoices: the program uses `mode: 'payment'` and ends when the charge
+succeeds, continuation uses `mode: 'subscription'` and genuinely renews until
+somebody stops it. The old failure mode this section warned about, a program
+billed as a subscription that keeps charging after day 90, is now structurally
+impossible rather than prevented by bookkeeping.
 
-Amounts are computed server-side from `PROGRAM_TOTAL_CENTS`. The browser sends a plan key, never a price. Otherwise anyone can pay a dollar.
+The amount is computed server-side from `PROGRAM_TOTAL_CENTS` and
+`program_settings`. The browser sends a plan key, never a price. Otherwise
+anyone can pay a dollar.
+
+**What this section used to say, and why it is gone.** It described $1,000 for
+"cohort 01" across three installment plans billed on day 30 and day 60, using a
+recurring price with `invoice.paid` counting invoices until the webhook cancelled
+the subscription. Every part of that is retired: the price has been cut twice,
+there are no cohorts since migration 061, the three-payment plan went on
+2026-09-29, and the two-payment plan went on 2026-12-06.
 
 ---
 
@@ -88,12 +102,16 @@ stripe listen --forward-to localhost:8788/api/stripe-webhook
 
 Test cards: `4242 4242 4242 4242` succeeds. `4000 0000 0000 0341` attaches but fails on charge, use it to verify the failed-payment path marks the row `failed`.
 
-To watch a three-payment plan run to completion without waiting three months, use a Stripe **test clock**: create the customer against a test clock, then advance it 30 days at a time. Confirm the subscription cancels itself after the third invoice.
+The program needs no test clock, because there is no later installment to wait
+for. A test clock is still the way to watch a **continuing membership** renew:
+create the customer against one, then advance it a month at a time and confirm
+`invoice.paid` extends the entitlement and `invoice.payment_failed` suspends it
+rather than cancelling it.
 
 **Verify before going live:**
 
-- [ ] Three installments recorded, totalling exactly $1,000 (333.33 + 333.33 + 333.34)
-- [ ] Subscription cancels after the final installment
+- [ ] One charge of exactly $149.99 plus tax, and no second payment row created
+- [ ] A continuing membership renews on its own, and cancels when asked
 - [ ] Replaying the same webhook creates no duplicate row
 - [ ] Failed payment marks the row `failed` with a reason
 - [ ] Refund marks the row `refunded`
@@ -105,4 +123,8 @@ To watch a three-payment plan run to completion without waiting three months, us
 
 The refund policy on the site is currently a draft: full refund before the first blood draw less lab costs, 50% within fourteen days, none after. It appears in `terms.html` and it needs to match what you'll actually do, a refund policy you don't honour is a chargeback.
 
-Payment plans are an agreement to pay the full amount. Someone who withdraws at day 20 on the three-payment plan still owes the remaining $1,000 unless you agree otherwise in writing. Decide now whether you'll enforce that, and make the terms say the true thing.
+There is no instalment debt to enforce any more. The program is paid in one
+charge at the start, so somebody who withdraws at day 20 owes nothing further and
+the only question is what, if anything, comes back. That makes the refund policy
+the whole of it, and `terms.html` still describes two and three payment plans
+that no longer exist. That page is yours to change.

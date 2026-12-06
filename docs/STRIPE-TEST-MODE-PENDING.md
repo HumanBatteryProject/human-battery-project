@@ -33,19 +33,23 @@ nobody collected. What goes there:
 The DISTINCTION already built must survive: a charge that could not be attempted
 is `blocked`, never `failed`. Only a Stripe decline is a failure.
 
-## 3. Prove all three options with test cards
+## 3. Prove the one option with test cards
+
+Repriced 2026-12-06. There are no longer three options, or two. The program is
+ONE charge and the proof is correspondingly smaller.
 
 Against the internal member, in test mode, for real:
 
-| Option | Expect |
+| What | Expect |
 | --- | --- |
-| Pay in full | 1 charge of $1,000.00 on Day 1 |
-| Two payments | $500.00 on Day 1, $500.00 on Day 45 |
-| Three payments | $333.33 Day 1, $333.33 Day 31, $333.34 Day 61 |
+| The 90 day program | 1 charge of $149.99 plus tax, once, at checkout |
+| Continuing membership, monthly | $9.99 now, then $9.99 a month until cancelled |
+| Continuing membership, annual | $79.99 now, then $79.99 a year until cancelled |
 
-Each must create exactly ONE entitlement and charges summing to $1,000.00. Use
-`4242 4242 4242 4242` for success. Move the system clock forward, or set an
-earlier `day_zero`, to make the later installments due rather than waiting.
+The program charge must create exactly ONE entitlement, exactly ONE `payments`
+row, and no second row of any kind on a replay. Use `4242 4242 4242 4242` for
+success. No clock movement is needed for the program, because nothing falls due
+later; a test clock is still needed for the membership renewals.
 
 ## 4. Prove the failure policy with test cards
 
@@ -70,7 +74,8 @@ and confirm the later state wins rather than the last one received.
 Create a Coupon and a Promotion Code for each discount so the charge and the
 record cannot disagree, and store the ids on `discounts.stripe_coupon_id` and
 `discounts.stripe_promotion_code_id`. Then re-run the 20 percent case and confirm
-Stripe's own charge amounts are $266.67, $266.67, $266.66, not just ours.
+Stripe's own charge amount is $119.99, not just ours. ($149.99 less 20 percent,
+which rounds to $30.00 off. One charge, so there is no split to check.)
 
 ## What must NOT happen
 

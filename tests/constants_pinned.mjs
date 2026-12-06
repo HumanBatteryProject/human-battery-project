@@ -73,10 +73,15 @@ eq('HARD_CAPS.fasts/week', HARD_CAPS.extended_fasts_per_week, 1);
 eq('AUTONOMY_MODE', AUTONOMY_MODE, 'review_all');   // Brief 08 section 8 decision 1
 eq('WEEKLY_RECOVERY_WEEKS', WEEKLY_RECOVERY_WEEKS, 4);   // confirmed 26 Sep 2026
 eq('ACCESS_DAYS_PER_WEEKLY_PAYMENT', ACCESS_DAYS_PER_WEEKLY_PAYMENT, 7);
-// Repriced 2026-09-29 by the owner: $249.99 for 90 days, plus sales tax in the
-// participant's own state. This check is what caught the change, which is what
-// it is for.
-eq('PROGRAM_TOTAL_CENTS', PROGRAM_TOTAL_CENTS, 24999);  // $1,000, confirmed
+// Repriced 2026-12-06 by the owner: $149.99 for 90 days, plus sales tax in the
+// participant's own state, as ONE payment. Previously $249.99, and $1,000 before
+// that. This check is what caught each change, which is what it is for.
+//
+// The trailing comment on the line below read "// $1,000, confirmed" through two
+// repricings, because a sweep that updates the asserted NUMBER has no reason to
+// read the comment beside it. A pin whose comment disagrees with its value is
+// worse than no comment, so the value is now spelled out in words instead.
+eq('PROGRAM_TOTAL_CENTS', PROGRAM_TOTAL_CENTS, 14999);  // $149.99, one payment
 eq('CONFIDENCE_FLOOR', CONFIDENCE_FLOOR, 0.7);
 eq('CONFIDENCE_WINDOW_DAYS', CONFIDENCE_WINDOW_DAYS, 14);
 

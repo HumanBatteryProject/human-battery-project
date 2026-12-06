@@ -84,8 +84,13 @@ const files = ['../functions/api/_settings.js', '../functions/api/_autonomy.js']
 for (const f of files) {
   const src = readFileSync(new URL(f, import.meta.url), 'utf8');
   const code = src.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  // EVERY price this project has ever charged, not just the current one. A guard
+  // built from the live prices stops catching the retired ones the moment the
+  // price changes, and a stale hardcoded fallback is exactly a retired price. The
+  // list grew on 2026-12-06: it held only 3999, 34900, 70000 and 100000, so it
+  // could not have caught a fallback written at 24999 or at the current 14999.
   ok(`${f.split('/').pop()} states no price of its own`,
-     !/\b(3999|34900|70000|100000)\b/.test(code));
+     !/\b(999|3999|7999|14999|24999|34900|70000|100000)\b/.test(code));
 }
 
 console.log('\nSeeded defect: the refusal check must be able to fail');
