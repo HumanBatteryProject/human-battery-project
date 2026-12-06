@@ -97,9 +97,9 @@ export function sessionIntent(session) {
 
 // Cents, and only cents.
 //
-// Number('1000.00') is 1000 and Number.isInteger(1000) is true, so a checked
+// Number('1250.00') is 1250 and Number.isInteger(1250) is true, so a checked
 // integer conversion happily turns a dollars-and-cents string into a hundredth of
-// the amount it means: $1,000.00 read as 1000 cents, which is ten dollars. Stripe
+// the amount it means: $1,250.00 read as 1250 cents, which is $12.50. Stripe
 // metadata is a string map, so the value arriving with a decimal point is a
 // caller who has not converted, and that has to be refused rather than rounded.
 // _settings.js refuses a non-integer price for the same reason and in the same

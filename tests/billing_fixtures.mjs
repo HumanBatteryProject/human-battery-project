@@ -73,7 +73,7 @@ eq('refunded and void do not count',
    outstandingCents([{ amount_cents: 50000, status: 'refunded' },
                      { amount_cents: 50000, status: 'void' }]), 0);
 eq('nothing owed on a fully paid plan',
-   outstandingCents([{ amount_cents: 100000, status: 'paid' }]), 0);
+   outstandingCents([{ amount_cents: 70000, status: 'paid' }]), 0);
 
 console.log('\nThe weekly recovery plan');
 eq('the default is 4 weeks', WEEKLY_RECOVERY_WEEKS, 4);
@@ -163,11 +163,14 @@ for (const p of ['/portal/', '/portal/index.html', '/portal/log', '/portal/labs'
 console.log('\nThe page a buyer reads matches the code that charges them');
 const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   .replace(/\s+/g, ' ');
-// Derived from the code rather than written as a literal. On 2026-12-06 a price
-// sweep updated this check's LABEL to $149.99 and left the regex matching
-// $249.99, because the regex is backslash-escaped and a search for "$249.99"
-// does not find "\$249\.99". The check went on passing against the old price
-// while describing the new one. Built from money() there is nothing to miss.
+// Derived from the code rather than written as a literal.
+//
+// Until 2026-12-06 this was a regex literal, and a price sweep that day updated
+// the check's LABEL while leaving the regex matching the retired, previously
+// charged $249.99: the regex is backslash-escaped, so a search for the old price
+// does not find it written as "\$249\.99". The check went on passing against the
+// old price while describing the new one. Built from money() there is nothing to
+// miss.
 const headline = money(PROGRAM_TOTAL_CENTS);
 ok(`the page states the total as ${headline}`,
    page.includes(headline), `looked for ${headline}`);

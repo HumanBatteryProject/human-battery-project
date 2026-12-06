@@ -31,7 +31,11 @@ eq('monthly and annual', Object.keys(CONTINUATION_PLANS).sort(),
    ['continuation_annual', 'continuation_monthly']);
 eq('no price lives in the code', Object.values(CONTINUATION_PLANS).every(
    (p) => !('price_cents' in p) && !('amount' in p)), true);
-eq('the program plan is not a membership option', isContinuationKind('two_payments'), false);
+// 'program' is the key checkout now takes for the ninety day program. It used to
+// be a plan name here, 'two_payments', which stopped being a real key when payment
+// plans were removed on 2026-12-06, so the case was asserting that an invented
+// string is not a membership. It now asserts it about the key that really exists.
+eq('the program is not a membership option', isContinuationKind('program'), false);
 
 console.log('\nRenewal dates do not drift');
 eq('31 January plus a month is the last day of February', addInterval('2026-01-31', 'month'), '2026-02-28');
@@ -175,9 +179,11 @@ console.log('\nWhat a checkout session means is read, never inferred');
 }
 {
   const i = sessionIntent({ metadata: { kind: 'continuation_annual', client_id: 'c1',
-    price_cents: '34900', starts_on: '2026-12-16', renews_on: '2027-12-16' } });
+    price_cents: '2399', starts_on: '2026-12-16', renews_on: '2027-12-16' } });
   eq('a membership session is a membership', i.kind, 'continuation_annual');
-  eq('carrying the price agreed', i.price_cents, 34900);
+  // 2399, a price never charged, so "the price agreed" cannot be mistaken for a
+  // value somebody forgot to reprice.
+  eq('carrying the price agreed', i.price_cents, 2399);
   eq('and the dates disclosed', [i.starts_on, i.renews_on], ['2026-12-16', '2027-12-16']);
 }
 {

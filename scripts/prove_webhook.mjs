@@ -131,10 +131,10 @@ const session = (eventId, created) => ({
     id: `cs_day10probe_${nowSec}`, object: 'checkout.session',
     customer: `cus_day10probe_${nowSec}`, subscription: SUB,
     customer_email: 'micah@alpha1entertainment.com',
-    amount_total: 3999, mode: 'subscription',
+    amount_total: 2399, mode: 'subscription',
     metadata: {
       kind: 'continuation_monthly', client_id: CLIENT, consent_id: '',
-      price_cents: '3999', starts_on: day(1), renews_on: day(32),
+      price_cents: '2399', starts_on: day(1), renews_on: day(32),
       replaces_entitlement: '',
     },
   } },
@@ -146,7 +146,11 @@ ok('the webhook accepted it', first.status === 200, JSON.stringify(first.body).s
 let rows = await continuationCount();
 ok('exactly one entitlement exists', rows.length === 1, `${rows.length} found`);
 ok('it is active', rows[0] && rows[0].status === 'active', rows[0] && rows[0].status);
-ok('it stores the price agreed, not the current setting', rows[0] && rows[0].price_cents === 3999,
+// 2399 is a price this project has NEVER charged, deliberately. The assertion is
+// that the entitlement keeps what the member agreed to rather than whatever the
+// setting says today, and a retired price made that ambiguous: a reader could not
+// tell a deliberate old value from one somebody forgot to update.
+ok('it stores the price agreed, not the current setting', rows[0] && rows[0].price_cents === 2399,
    rows[0] && String(rows[0].price_cents));
 ok('and the renewal date disclosed at checkout', rows[0] && rows[0].renews_on === day(32),
    rows[0] && rows[0].renews_on);

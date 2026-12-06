@@ -42,11 +42,11 @@ async function throws(rows, keys) {
 
 console.log('\nIt reads what is there');
 const got = await read(
-  [{ key: 'continuation_monthly_cents', value: '3999' },
+  [{ key: 'continuation_monthly_cents', value: '2399' },
    { key: 'continuation_display_name', value: 'continuing membership' }],
   [KEYS.CONTINUATION_MONTHLY_CENTS, KEYS.CONTINUATION_DISPLAY_NAME]);
 ok('a money setting comes back as a number of cents',
-   got[KEYS.CONTINUATION_MONTHLY_CENTS] === 3999, JSON.stringify(got));
+   got[KEYS.CONTINUATION_MONTHLY_CENTS] === 2399, JSON.stringify(got));
 ok('a text setting comes back as text',
    got[KEYS.CONTINUATION_DISPLAY_NAME] === 'continuing membership');
 
@@ -58,9 +58,9 @@ const cases = [
   ['a price that is not a number', [{ key: 'continuation_monthly_cents', value: 'thirty nine' }], [KEYS.CONTINUATION_MONTHLY_CENTS]],
   ['a price written as dollars', [{ key: 'continuation_monthly_cents', value: '39.99' }], [KEYS.CONTINUATION_MONTHLY_CENTS]],
   ['a price of zero', [{ key: 'continuation_monthly_cents', value: '0' }], [KEYS.CONTINUATION_MONTHLY_CENTS]],
-  ['a negative price', [{ key: 'continuation_monthly_cents', value: '-3999' }], [KEYS.CONTINUATION_MONTHLY_CENTS]],
+  ['a negative price', [{ key: 'continuation_monthly_cents', value: '-2399' }], [KEYS.CONTINUATION_MONTHLY_CENTS]],
   ['one of two settings missing',
-   [{ key: 'continuation_monthly_cents', value: '3999' }],
+   [{ key: 'continuation_monthly_cents', value: '2399' }],
    [KEYS.CONTINUATION_MONTHLY_CENTS, KEYS.CONTINUATION_ANNUAL_CENTS]],
   ['a key nobody declared', [], ['made_up_key']],
   ['the table being unreadable', 'UNREADABLE', [KEYS.CONTINUATION_MONTHLY_CENTS]],
@@ -77,6 +77,10 @@ const dollars = await throws([{ key: 'continuation_monthly_cents', value: '39.99
 ok('and the dollars case says what was wrong with it',
    dollars && /positive whole number of cents/.test(dollars.message), dollars && dollars.message);
 
+// THE NUMBERS IN THE PARSER CASES ARE 2399, A PRICE NEVER CHARGED. They used to
+// be 3999, the old continuation monthly price, which made them indistinguishable
+// from a value nobody had repriced. These cases prove PARSING, so the value should
+// be one that cannot be mistaken for a real price.
 console.log('\nNo price is written in code');
 // The whole point of the settings table. A literal price in a shipped file is
 // the thing this replaces.
@@ -96,10 +100,10 @@ for (const f of files) {
 console.log('\nSeeded defect: the refusal check must be able to fail');
 const seeds = [
   ['a loader that defaults instead of throwing', () => {
-    const withDefault = (raw) => (raw && /^\d+$/.test(raw) ? Number(raw) : 3999);
-    return withDefault('') === 3999;   // a default answered a missing setting
+    const withDefault = (raw) => (raw && /^\d+$/.test(raw) ? Number(raw) : 2399);
+    return withDefault('') === 2399;   // a default answered a missing setting
   }],
-  ['dollars parsed as cents', () => Number('39.99') !== 3999],
+  ['dollars parsed as cents', () => Number('23.99') !== 2399],
 ];
 for (const [name, fn] of seeds) ok(`seeded "${name}" is detected`, fn() === true);
 
