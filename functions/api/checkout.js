@@ -3,30 +3,35 @@
 //
 // Two different kinds of money, one endpoint, and they must not be confused.
 //
-//   { plan: 'two_payments' }          the ninety day program: a FIXED TOTAL
+//   { plan: 'program' }               the ninety day program: ONE charge
 //   { plan: 'continuation_monthly' }  continuing membership: a SUBSCRIPTION
 //
-// WHAT THIS FILE USED TO DO, AND WHY IT COULD NOT WORK. It branched on
-// plan.mode, plan.interval and plan.interval_count. None of those three
-// properties exist in _payments.js. plan.mode was therefore always undefined,
-// never equal to 'payment', so every plan including pay-in-full fell through to
-// the subscription branch, where it built a recurring price from two undefined
-// fields. Stripe rejects that, so NO plan could produce a valid session. The
-// file was written against an older shape of PLANS and had never run against the
-// current one.
+// ONE PAYMENT FOR THE PROGRAM. Ruled 2026-12-06. The program is a single charge
+// of $149.99 plus tax, taken here, on session. Nothing is saved for later and
+// nothing falls due later, so `setup_future_usage` is gone with the plans: a card
+// kept on file for an installment that cannot exist is a card kept for no reason,
+// and keeping one is not free of consequence.
 //
-// WHAT IT DOES NOW. The program charges installment one here, on session, and
-// saves the card. billing-run.js charges the remaining installments off session
-// on their due dates. That is one mechanism for all three options, it handles
-// the non-uniform gaps (day 1 and 45, or day 1, 31 and 61) that no Stripe
-// interval can express, and it is the same path the weekly recovery plan uses.
+// The request key is now `program`, not a plan name. It used to be one of
+// `paid_in_full` or `two_payments`, and accepting a plan name would imply a
+// choice the buyer does not have. `paid_in_full` survives only as the value
+// written to payments.plan, which is an enum the database constrains; see
+// PROGRAM_PLAN in _payments.js.
 //
 // Continuation is a real subscription, because it genuinely does renew until
 // somebody stops it.
+//
+// HISTORY WORTH KEEPING. An earlier version branched on plan.mode, plan.interval
+// and plan.interval_count, none of which existed in _payments.js, so every plan
+// fell through to the subscription branch and built a recurring price out of two
+// undefined fields. Stripe rejects that, so NO plan could produce a valid
+// session. It had been written against an older shape of PLANS and had never run
+// against the current one. That is the reason this file states its request shape
+// at the top.
 // =====================================================================
 
 import Stripe from 'stripe';
-import { isValidPlan, PLANS, CURRENCY, json, supabase } from './_payments.js';
+import { CURRENCY, PROGRAM_PLAN, json, supabase } from './_payments.js';
 import { quote, quoteBalances } from './_discounts.js';
 import { settings, KEYS, SettingMissing } from './_settings.js';
 import {
@@ -76,20 +81,21 @@ export async function onRequestPost({ request, env }) {
   if (isContinuationKind(planKey)) {
     return continuationCheckout({ env, request, planKey, email, dryRun, stripeReady: stripe.ready });
   }
-  if (isValidPlan(planKey)) {
-    return programCheckout({ env, request, planKey, email, code, dryRun, stripeReady: stripe.ready });
+  if (planKey === 'program') {
+    return programCheckout({ env, request, email, code, dryRun, stripeReady: stripe.ready });
   }
   return json({
     error: 'Unknown plan',
-    program_options: Object.keys(PLANS),
+    // One way to buy the program, so this is a list of one rather than a choice.
+    program_options: ['program'],
     membership_options: Object.keys(CONTINUATION_PLANS),
   }, 400);
 }
 
 // ---------------------------------------------------------------------
-// The ninety day program. A fixed total, billed as installments.
+// The ninety day program. One charge, taken here.
 // ---------------------------------------------------------------------
-async function programCheckout({ env, request, planKey, email, code, dryRun, stripeReady }) {
+async function programCheckout({ env, request, email, code, dryRun, stripeReady }) {
   // Only someone we have accepted can pay. Enrollment is uncapped, so the
   // accepted application is the gate and the only one.
   const apps = await supabase(env,
@@ -145,21 +151,23 @@ async function programCheckout({ env, request, planKey, email, code, dryRun, str
     discountName = vr.name || code;
   }
 
-  const q = quote({ planKey, listCents, discount });
-  // The installments must still sum to the discounted total. Asserted rather
-  // than trusted, because the failure is charging a real person the wrong money.
+  const q = quote({ listCents, discount });
+  // List minus discount must equal what is charged. Asserted rather than
+  // trusted, because the failure is charging a real person the wrong money.
   if (!quoteBalances(q)) {
     return json({ error: 'Refusing to charge: the quote does not balance', quote: q }, 500);
   }
 
-  const first = q.installments[0];
   const origin = new URL(request.url).origin;
   const metadata = {
     kind: 'program',
-    plan: planKey,
+    plan: PROGRAM_PLAN,
     application_id: application.id,
     program_total_cents: String(q.charged_cents),
-    installments: String(q.installments.length),
+    // Stated as a literal 1 rather than a count of a list. The webhook reads this
+    // to decide there is nothing further to schedule, and a one-off charge should
+    // say one rather than have it derived from an array that no longer exists.
+    installments: '1',
     discount_code: code || '',
     discount_name: discountName || '',
     discount_cents: String(q.discount_cents),
@@ -173,10 +181,10 @@ async function programCheckout({ env, request, planKey, email, code, dryRun, str
     apiVersion: API_VERSION, httpClient: Stripe.createFetchHttpClient(),
   });
 
-  // TAX BEFORE THE SESSION, NOT AFTER. Ruled 2026-09-29: the program is $149.99
-  // plus local tax in the participant's state. If tax cannot be calculated this
-  // refuses, rather than creating a session that charges the bare price, because
-  // an untaxed checkout looks exactly like a working one.
+  // TAX BEFORE THE SESSION, NOT AFTER. The program is $149.99 plus local tax in
+  // the participant's state. If tax cannot be calculated this refuses, rather
+  // than creating a session that charges the bare price, because an untaxed
+  // checkout looks exactly like a working one.
   const tax = taxState(env);
   if (!tax.ready) {
     return json({ error: 'checkout is not ready', detail: tax.note, missing: tax.missing }, 503);
@@ -197,11 +205,10 @@ async function programCheckout({ env, request, planKey, email, code, dryRun, str
       quantity: 1,
       price_data: {
         currency: CURRENCY,
-        unit_amount: first.amount_cents,
+        unit_amount: q.charged_cents,
         product_data: {
-          name: q.installments.length === 1
-            ? 'The Human Battery Project: 90 day program'
-            : `The Human Battery Project: 90 day program, payment 1 of ${q.installments.length}`,
+          // No "payment 1 of N". There is no N.
+          name: 'The Human Battery Project: 90 day program',
           description: 'Includes bloodwork at day 0 and day 90.',
           // Whether a 90 day coaching program is taxable, and at what rate, is
           // decided by this code, and that is an accountant's decision.
@@ -209,14 +216,12 @@ async function programCheckout({ env, request, planKey, email, code, dryRun, str
         },
       },
     }],
-    // The card is saved so the later installments can be charged off session.
-    // Without this the second payment has no payment method and the whole plan
-    // silently becomes a single payment.
-    payment_intent_data: {
-      metadata,
-      setup_future_usage: q.installments.length > 1 ? 'off_session' : undefined,
-    },
-  }, { idempotencyKey: `program:${application.id}:${planKey}:${q.charged_cents}` });
+    // NO setup_future_usage. The card was saved off session so a later
+    // installment could be charged; there is no later installment, so saving the
+    // card would retain a payment credential this product has no use for. That
+    // is a liability, not a convenience.
+    payment_intent_data: { metadata },
+  }, { idempotencyKey: `program:${application.id}:${q.charged_cents}` });
 
   return json({ url: session.url, id: session.id, quote: q });
 }

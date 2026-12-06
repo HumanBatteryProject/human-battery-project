@@ -1,19 +1,36 @@
-// The three payment options, and the payment failure policy.
+// The one payment, and the payment failure policy.
 //
 // Every number here is money. These are the fixtures that matter most in the
 // whole suite, because the failure mode is charging a real person the wrong
 // amount, and because a live Stripe integration is the hardest place to test
 // arithmetic. So the arithmetic lives in pure functions and is tested here.
 //
-// The endpoint and database halves (one entitlement per option, webhook replay,
-// suspension blocking every route) are proved against the live database in
-// scripts/smoke.sh and in the run recorded in the commit message. This file is
-// the policy.
+// WHAT THIS FILE LOST ON 2026-12-06, and why none of it is replaced. The program
+// became ONE charge, so PLANS, installmentAmounts, installmentSchedule and
+// planSummary were deleted from _payments.js and every case here that exercised
+// them went with them: the per-option totals, the odd-cent split, the ruled day
+// numbers, Day 45 across a month boundary and a leap February, and the
+// full-schedule rendering. They were not weakened or skipped. The behaviour they
+// described does not exist any more, and a fixture for absent behaviour is worse
+// than no fixture, because it reads as coverage.
+//
+// WHAT REPLACED THEM. Two cases that assert the absence directly, so that
+// reintroducing a plan fails here rather than quietly working. The DST coverage
+// that used to ride on installmentSchedule moved to dst_fixtures.mjs on addDays,
+// where the same property is still proved over the same real transitions.
+//
+// The weekly recovery half of this file is UNCHANGED and still passes. It is now
+// unreachable in practice, because a program installment can no longer fail; see
+// the note at the head of that section.
+//
+// The endpoint and database halves (one entitlement, webhook replay, suspension
+// blocking every route) are proved against the live database in scripts/smoke.sh
+// and in the run recorded in the commit message. This file is the policy.
 
 import { readFileSync } from 'node:fs';
+import * as payments from '../functions/api/_payments.js';
 import {
-  PLANS, PROGRAM_TOTAL_CENTS, installmentAmounts, installmentSchedule,
-  planSummary, money,
+  PROGRAM_TOTAL_CENTS, PROGRAM_PLAN, PROGRAM_INSTALLMENT_NO, money,
 } from '../functions/api/_payments.js';
 import {
   weeklyPlan, weeklyPlanOffer, outstandingCents, accessDecision,
@@ -28,75 +45,24 @@ const ok = (name, cond, detail) => {
 };
 const eq = (name, got, want) => ok(name, got === want, `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 
-console.log('\nThe price, confirmed 26 September');
+console.log('\nThe price, repriced 6 December');
 eq('the program price is $149.99', PROGRAM_TOTAL_CENTS, 14999);
 eq('and formats as $149.99', money(PROGRAM_TOTAL_CENTS), '$149.99');
-// Two options since the 2026-09-29 repricing. The third went with it.
-eq('there are exactly two options', Object.keys(PLANS).length, 2);
 
-console.log('\nEvery option totals exactly $149.99, before tax');
-for (const key of Object.keys(PLANS)) {
-  const amounts = installmentAmounts(key);
-  const sum = amounts.reduce((a, b) => a + b, 0);
-  eq(`${key} sums to 14999 cents`, sum, 14999);
-  ok(`${key} has no zero or negative installment`, amounts.every((a) => a > 0), JSON.stringify(amounts));
-}
-
-console.log('\nThe amounts are the ruled amounts');
-ok('pay in full is one payment of $149.99',
-   JSON.stringify(installmentAmounts('paid_in_full')) === JSON.stringify([14999]));
-// $149.99 does not divide in two. The ruled price is the TOTAL, so the odd cent
-// sits on the first payment. Two payments of $74.99 would total $149.98, a cent
-// under the price that was set.
-ok('two payments are $75.00 and $74.99',
-   JSON.stringify(installmentAmounts('two_payments')) === JSON.stringify([7500, 7499]),
-   JSON.stringify(installmentAmounts('two_payments')));
-ok('and they sum to exactly $149.99',
-   installmentAmounts('two_payments').reduce((a, b) => a + b, 0) === 14999);
-
-console.log('\nThe days are the ruled days, counted from the start date');
-eq('pay in full falls on Day 1', JSON.stringify(PLANS.paid_in_full.days), '[1]');
-eq('two payments fall on Day 1 and Day 45', JSON.stringify(PLANS.two_payments.days), '[1,45]');
-
-console.log('\nDay 1 IS the start date, not the day after');
-const s1 = installmentSchedule('paid_in_full', '2026-10-15');
-eq('the first charge is due on the start date itself', s1[0].due_on, '2026-10-15');
-const s2 = installmentSchedule('two_payments', '2026-10-15');
-eq('Day 45 from 15 October is 28 November', s2[1].due_on, '2026-11-28');
-// Day 45 is the only later installment now that the three-payment plan is gone.
-const s3 = installmentSchedule('two_payments', '2026-10-15');
-eq('Day 45 from 15 October is 28 November', s3[1].due_on, '2026-11-28');
-
-// A month boundary and a leap year, because date arithmetic is where this breaks.
-eq('Day 45 from 31 January 2028 is 15 March, across a leap February',
-   installmentSchedule('two_payments', '2028-01-31')[1].due_on, '2028-03-15');
-eq('Day 45 from 1 December crosses the year end',
-   installmentSchedule('two_payments', '2026-12-01')[1].due_on, '2027-01-14');
-
-console.log('\nThe schedule is shown in full, with real money strings');
-const sum = planSummary('two_payments', '2026-10-15');
-eq('the summary states the total', sum.total, '$149.99');
-eq('and lists two rows', sum.schedule.length, 2);
-ok('every row carries a day, an amount and a due date',
-   sum.schedule.every((r) => r.program_day && r.amount && r.due_on));
-// The FIRST row carries the odd cent now, because $149.99 over two rounds to
-// $75.00 and the last installment takes what is left.
-eq('the last row is the one that absorbs the remainder', sum.schedule[1].amount, '$74.99');
-ok('a summary with no start date still shows the amounts',
-   JSON.stringify(planSummary('two_payments', null).schedule.map((r) => r.amount))
-     === JSON.stringify(['$75.00', '$74.99']));
-
-console.log('\nA bad plan or a bad date is refused, not guessed');
-for (const [name, fn] of [
-  ['an unknown plan', () => installmentSchedule('four_payments', '2026-10-15')],
-  ['a missing start date', () => installmentSchedule('two_payments', null)],
-  ['a start date that is not a date', () => installmentSchedule('two_payments', 'next Tuesday')],
-  ['a US formatted date', () => installmentSchedule('two_payments', '10/15/2026')],
-]) {
-  let threw = false;
-  try { fn(); } catch { threw = true; }
-  ok(`${name} throws rather than producing a schedule`, threw);
-}
+console.log('\nONE charge, and the plan machinery is gone rather than unused');
+// Asserted on the MODULE, not on a list of names I happened to think of. Anything
+// re-exporting a splitter or a plan table fails here, including a name nobody has
+// invented yet, because the test is "does any export look like a plan" rather
+// than "is PLANS back".
+const planShaped = Object.keys(payments).filter((k) =>
+  /^PLANS$|installment(Amounts|Schedule)|planSummary|isValidPlan/.test(k));
+eq('_payments.js exports no plan table and no splitter',
+   JSON.stringify(planShaped), '[]');
+// And the positive half: the three things a single charge does need.
+eq('the stored plan value is the one the enum accepts', PROGRAM_PLAN, 'paid_in_full');
+eq('and there is exactly one installment number', PROGRAM_INSTALLMENT_NO, 1);
+ok('the program total is a whole number of cents',
+   Number.isInteger(PROGRAM_TOTAL_CENTS) && PROGRAM_TOTAL_CENTS > 0);
 
 console.log('\nOutstanding balance');
 eq('pending and failed both count as owed',
@@ -209,33 +175,22 @@ ok(`the page states the total as ${headline}`,
 ok('and says the tax is added on top', /plus sales tax in your state/i.test(page));
 ok('the page names no day 30 or day 60, which the old copy did',
    !/on Day 30|on Day 60|at day 30|at day 60/i.test(page));
-ok('the page says a failed payment is offered as weekly payments',
-   /offer you the balance as weekly payments/.test(page));
-ok('and that nothing is deleted', /nothing you have recorded is ever deleted/.test(page));
-// Derived from the code, so a change to PLANS fails this line rather than leaving
-// the site quietly wrong.
-for (const [key, label] of [['paid_in_full', 'Pay in full'], ['two_payments', 'Two payments']]) {
-  const amounts = installmentAmounts(key);
-  const days = PLANS[key].days;
-  // Two accepted forms of the same amount: "$500.00" and "$500". Readable copy
-  // drops the trailing zeros and should be allowed to, so this compares the VALUE
-  // and the DAY, which are the things that must not drift. It still fails on
-  // $333.33 where $333.34 was meant, which is the case worth catching.
-  const forms = (cents) => {
-    const full = money(cents);
-    return full.endsWith('.00') ? [full, full.slice(0, -3)] : [full];
-  };
-  const variants = days.reduce((acc, d, i) => {
-    const next = [];
-    for (const prefix of acc) for (const f of forms(amounts[i])) {
-      next.push(prefix ? `${prefix}, ${f} on Day ${d}` : `${f} on Day ${d}`);
-    }
-    return next;
-  }, ['']);
-  ok(`${label} on the page is exactly what the code would charge`,
-     variants.some((v) => page.includes(v)),
-     'none of these appeared: ' + variants.join(' | '));
-}
+// THE WEEKLY RECOVERY SENTENCES ARE GONE FROM THE PAGE, deliberately. They
+// promised "we will offer you the balance as weekly payments" after a failed
+// payment. With one charge taken on session there is never a balance: the card
+// either works at checkout or there is no enrolment. Promising a recovery plan
+// that cannot be triggered would be the page describing machinery the product no
+// longer runs, which is the exact failure this section exists to catch.
+//
+// What replaces them is the inverse assertion, so the copy cannot drift BACK.
+ok('the page promises no instalment and no payment plan',
+   !/two payments|pay in full|second payment|payment plan is|instal?lment/i
+     .test(page.replace(/There is no payment plan/gi, '')),
+   'plan copy reappeared on the front door');
+ok('and states the charge is taken once',
+   /One payment of \$149\.99, when you start/.test(page));
+ok('and that the card is not kept afterwards',
+   /do not keep your card/i.test(page));
 
 console.log('\nNo founding price exists any more');
 ok('_payments.js names no founding price',

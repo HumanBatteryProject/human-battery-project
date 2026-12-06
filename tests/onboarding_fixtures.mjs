@@ -45,11 +45,19 @@ ok('it reads the LATEST cycle, so a continuing participant is not counted from t
    /order by m\.cycle desc/.test(m67));
 
 console.log('\nThe same Day 1 convention as the money');
-// If these two ever disagree, a participant is charged on a different day from
-// the one their plan calls Day 1.
-const pay = read('../functions/api/_payments.js');
-ok('the payment schedule also treats Day 1 as the start date',
-   /\(programDay - 1\)/.test(pay) && /Day 1 IS day zero/.test(pay));
+// This used to read _payments.js, where installmentSchedule() applied the same
+// convention to charge dates. Payment plans were removed on 2026-12-06, so there
+// is no schedule and _payments.js no longer has a date in it at all.
+//
+// The convention still has one application on the money side, and it still has
+// to agree: the program ENTITLEMENT runs Day 1 to Day 90, so day 90 is day_zero
+// plus 89. Off by one there and a member loses a day of access, or keeps one they
+// have not paid for, and the day 90 panel is booked against the wrong date.
+const enrol = read('../functions/api/enroll.js');
+ok('the program entitlement also treats Day 1 as the start date',
+   /\(PROGRAM_DAYS - 1\)/.test(enrol) && /Day 1 IS day zero/.test(enrol));
+ok('and it says 90 days, so the span is not a magic number',
+   /PROGRAM_DAYS = 90/.test(enrol));
 
 console.log('\nStart dates are offered, not accepted from anywhere');
 ok('is_offered_start_date exists', /create or replace function is_offered_start_date/.test(m67));

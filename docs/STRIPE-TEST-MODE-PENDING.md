@@ -16,22 +16,24 @@ every retry fails, and nobody is onboarded.
 
 In `.dev.vars` for local, and as Cloudflare Pages secrets for production.
 
-## 2. Write the off-session charge
+## 2. Nothing to write. This step is done and then retired
 
-`functions/api/billing-run.js` currently returns `not implemented` for a due
-charge when Stripe IS configured. That is deliberate: it was never stubbed with a
-fake success, because a stub returning `paid` marks money as collected that
-nobody collected. What goes there:
+**Two corrections to what this section used to say.**
 
-- a Customer and a saved payment method per participant, created at enrolment
-- an off-session PaymentIntent per due installment, idempotency key
-  `payment:<payments.id>` so a replayed job cannot charge twice
-- on success, `payments.status = paid` with `paid_at` and the intent id
-- on decline, `payments.status = failed` with the decline reason, which is what
-  triggers the weekly recovery offer
+It said `billing-run.js` "currently returns `not implemented` for a due charge
+when Stripe IS configured". That stopped being true some time before 2026-12-06:
+the off-session charge is fully written, an `off_session: true, confirm: true`
+PaymentIntent with idempotency key `payment:<payments.id>:<amount>`, succeeding to
+`paid` and declining to `failed`.
 
-The DISTINCTION already built must survive: a charge that could not be attempted
-is `blocked`, never `failed`. Only a Stripe decline is a failure.
+And it is now moot anyway. The program became ONE charge on 2026-12-06, taken on
+session at checkout, so no payment ever falls due later and nothing is ever
+charged off session. `billing-run.js` still runs hourly and still selects
+`payments where status = 'pending'`, and that set is now always empty.
+
+The DISTINCTION the section was protecting still stands and is still worth
+keeping: a charge that could not be attempted is `blocked`, never `failed`. Only
+a Stripe decline is a failure. It is just no longer reachable on the program path.
 
 ## 3. Prove the one option with test cards
 
@@ -53,14 +55,26 @@ later; a test clock is still needed for the membership renewals.
 
 ## 4. Prove the failure policy with test cards
 
-- `4000 0000 0000 0341` attaches but fails on charge: use it for an installment,
-  and confirm the weekly recovery plan is OFFERED at the outstanding balance.
-- Accept the plan, pay week 1 with `4242...`, confirm `access_through` moves
-  exactly seven days and the program is reachable.
-- Fail week 2 with the declining card, confirm the entitlement is suspended and
-  every program surface returns nothing while the participant's own records and
-  export still work.
-- Pay the balance, confirm access is restored with history intact.
+The PROGRAM failure path is now simply "the card is declined at checkout, so there
+is no enrolment". Prove that and nothing else:
+
+- `4000 0000 0000 0002` is declined: confirm NO membership, NO entitlement and NO
+  `payments` row is created, and that the participant is told plainly rather than
+  landing on a success page.
+
+The weekly recovery plan is NOT reachable on the program any more and must not be
+exercised against it. It existed to offer an outstanding instalment balance as
+four weekly payments, and a single on-session charge never leaves a balance: the
+card works and the person is enrolled, or it does not and they are not.
+`_billing.js` and the `weekly_recovery` enum value are intact and their fixtures
+still pass; they are waiting on a decision, not on a test.
+
+The CONTINUATION failure path is live and does need proving:
+
+- Fail a renewal with `4000 0000 0000 0341`: confirm the entitlement is
+  **suspended, not cancelled and not deleted**, and that every program surface
+  returns nothing while the participant's own records and export still work.
+- Pay it, and confirm access is restored with history intact.
 
 ## 5. Prove webhook idempotence against real events
 

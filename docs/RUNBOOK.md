@@ -69,12 +69,24 @@ Every job is idempotent on the member and the day, so running it twice does not 
 
 ### A payment failed
 
-The billing job offers a weekly recovery plan on its own. What matters is the distinction
-it makes: a charge it could not ATTEMPT is recorded as `blocked`, never as `failed`, so
-nobody is offered a recovery plan for money that was never requested. Check with:
+**For the PROGRAM, there is nothing to recover.** Since 2026-12-06 the program is one
+charge taken on session at checkout, so a failure is a declined card and the result is
+simply that the person is not enrolled. Nothing is owed and no job will retry.
+
+**For a CONTINUING MEMBERSHIP**, a failed renewal suspends the entitlement rather than
+cancelling it, and paying restores access with history intact. That is handled by
+`invoice.payment_failed` in the webhook, not by the billing job.
+
+The billing job still runs hourly and still selects pending payments, and that set is
+now always empty. It is safe to run and its dry run is the quickest way to confirm the
+set really is empty rather than assuming it:
 
     curl -X POST https://thehumanbatteryproject.com/api/billing-run \
       -H "x-hbp-secret: $WEBHOOK_SECRET" -d '{"dry_run":true}'
+
+Expect `"due": 0`. The distinction it makes is still correct and still worth knowing: a
+charge it could not ATTEMPT is recorded as `blocked`, never as `failed`, so nobody is
+offered a recovery plan for money that was never requested.
 
 ### A member cannot sign in
 

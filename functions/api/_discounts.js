@@ -4,14 +4,15 @@
 // the owner created a discount. There is no rule that quietly applies to whoever
 // turns up before a date.
 //
-// The whole point of the split being here rather than at the vendor: a discount
-// applies against the list price and then the installments are recomputed from the
-// DISCOUNTED total by the same rule, so they sum to what was agreed. Taking the
-// discount off only the first installment, which is the obvious shortcut and what
-// Stripe's default coupon behaviour on a subscription would do, leaves the later
-// ones at list price and the total wrong.
+// SIMPLIFIED 2026-12-06 with the move to a single payment. This file used to
+// carry a warning that a discount must apply against the list price and then the
+// installments be recomputed from the DISCOUNTED total, because taking the
+// discount off only the first installment leaves the later ones at list price and
+// the total wrong. That failure mode no longer exists: there are no later
+// installments to leave at list price. The arithmetic is now one subtraction, and
+// quoteBalances() is the one line that still asserts it.
 
-import { PLANS, installmentAmounts, installmentSchedule, money, PROGRAM_TOTAL_CENTS } from './_payments.js';
+import { money, PROGRAM_TOTAL_CENTS } from './_payments.js';
 
 /**
  * Cents off a list price.
@@ -40,23 +41,21 @@ export function discountCents(listCents, kind, amount) {
 /**
  * The full quote a participant sees before agreeing to anything.
  *
+ * One charge, so there is one amount and it is charged at checkout. No plan key
+ * and no dayZero: both existed only to place later installments on the calendar.
+ *
  * @param {object} o
- *   planKey    one of PLANS
- *   dayZero    YYYY-MM-DD, or null to show amounts without dates
  *   listCents  defaults to the program price
  *   discount   {kind, amount, name} or null
  */
-export function quote({ planKey, dayZero = null, listCents = PROGRAM_TOTAL_CENTS, discount = null }) {
-  if (!PLANS[planKey]) throw new Error(`unknown plan: ${planKey}`);
+export function quote({ listCents = PROGRAM_TOTAL_CENTS, discount = null } = {}) {
+  if (!Number.isInteger(listCents) || listCents < 0) {
+    throw new Error(`list price must be a whole number of cents, got ${JSON.stringify(listCents)}`);
+  }
   const off = discount ? discountCents(listCents, discount.kind, discount.amount) : 0;
   const charged = listCents - off;
 
-  const amounts = installmentAmounts(planKey, charged);
-  const rows = dayZero ? installmentSchedule(planKey, dayZero, charged) : null;
-
   return {
-    plan: planKey,
-    label: PLANS[planKey].label,
     list_cents: listCents,
     list: money(listCents),
     discount_name: discount ? (discount.name || null) : null,
@@ -66,22 +65,15 @@ export function quote({ planKey, dayZero = null, listCents = PROGRAM_TOTAL_CENTS
     discount_off: money(off),
     charged_cents: charged,
     charged: money(charged),
-    installments: amounts.map((cents, i) => ({
-      installment_no: i + 1,
-      program_day: PLANS[planKey].days[i],
-      amount_cents: cents,
-      amount: money(cents),
-      due_on: rows ? rows[i].due_on : null,
-    })),
-    // Stated rather than assumed, so a caller can assert it and a screen can
-    // show it. The ruling is that the installments still sum to the discounted
-    // total, and this is that sentence as a number.
-    installments_sum_cents: amounts.reduce((a, b) => a + b, 0),
+    // One charge, taken at checkout. Stated as a field rather than left implicit
+    // so a screen can say "once, when you start" from the quote itself.
+    charges: 1,
+    when: 'once, at checkout',
   };
 }
 
 /** Does the quote hold together? Used by the endpoint before it writes anything. */
 export function quoteBalances(q) {
   return q.list_cents - q.discount_cents === q.charged_cents
-      && q.installments_sum_cents === q.charged_cents;
+      && q.charged_cents >= 0;
 }

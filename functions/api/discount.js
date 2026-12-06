@@ -9,12 +9,14 @@
 //   revoke    admin only: stops it being redeemable, keeps the history
 //   quote     a participant or staff: what would this cost with this code
 //
-// Redemption itself happens in /api/enroll, at the moment the schedule is
-// written, so a quote can never be mistaken for a redemption.
+// Redemption itself happens in /api/enroll, at the moment the program
+// entitlement is created, so a quote can never be mistaken for a redemption. It
+// used to be keyed on "the moment the schedule is written"; there is no schedule
+// since the move to one payment on 2026-12-06.
 
 import { json, db, hasServiceSecret, verifyStaff } from './_agent.js';
 import { quote, quoteBalances } from './_discounts.js';
-import { PLANS, isValidPlan, PROGRAM_TOTAL_CENTS } from './_payments.js';
+import { PROGRAM_TOTAL_CENTS } from './_payments.js';
 import { settings, KEYS } from './_settings.js';
 import { stripeState } from './enroll.js';
 import { requireSubject } from './_subject.js';
@@ -142,9 +144,16 @@ export async function onRequestPost({ request, env }) {
   if (action === 'quote') {
     const target = String(body.applies_to || 'program').trim();
     if (!TARGETS.includes(target)) return json({ error: 'applies_to must be one of: ' + TARGETS.join(', ') }, 400);
-    const plan = String(body.plan || 'paid_in_full').trim();
-    if (target === 'program' && !isValidPlan(plan)) {
-      return json({ error: 'plan must be one of: ' + Object.keys(PLANS).join(', ') }, 400);
+    // No plan to quote against. The program is one charge, and continuation is
+    // priced by its own setting, so the target alone decides the list price. A
+    // `plan` in the body is refused rather than ignored, for the same reason as
+    // in enroll.js: a caller sending one thinks it is choosing something.
+    if (body.plan !== undefined) {
+      return json({
+        error: 'There is no payment plan to quote against. The program is one '
+             + 'charge, so this action takes no plan.',
+        remove: 'plan',
+      }, 400);
     }
     // A member may only ever quote for themselves.
     // One rule, in _subject.js. This inline form refused the owner's own request,
@@ -166,8 +175,7 @@ export async function onRequestPost({ request, env }) {
       else if (code) rejected = (r && r.reason) || 'That discount is not valid.';
     }
 
-    const q = quote({ planKey: target === 'program' ? plan : 'paid_in_full',
-                      dayZero: body.day_zero || null, listCents, discount });
+    const q = quote({ listCents, discount });
     if (!quoteBalances(q)) return json({ error: 'the quote did not balance, refusing to show it' }, 500);
 
     return json({ ok: true, quote: q, discount_rejected: rejected });

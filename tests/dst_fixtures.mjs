@@ -2,8 +2,8 @@
 //
 // WHY THIS IS ITS OWN FILE. Every scheduled job in this system asks one
 // question: what date is it where this participant lives. Get it wrong by one
-// and a member gets two briefs on one day and none the next, an installment is
-// charged on the wrong day, or day 90 arrives a day early. Daylight saving is
+// and a member gets two briefs on one day and none the next, or day 90 arrives a
+// day early and a comparison panel is booked against the wrong date. Daylight saving is
 // where that goes wrong, because two days a year are not 24 hours long.
 //
 // The dates used are real transitions, not invented ones:
@@ -19,7 +19,6 @@
 
 import { readFileSync } from 'node:fs';
 import { addDays, daysBetween } from '../functions/api/_plan.js';
-import { installmentSchedule } from '../functions/api/_payments.js';
 
 let bad = 0;
 const ok = (name, cond, detail) => {
@@ -114,19 +113,25 @@ eq('90 days produce 90 distinct day numbers', new Set(days).size, 90);
 eq('running 1 to 90 with no gap', days[0] + ',' + days[89], '1,90');
 ok('and strictly increasing by one', days.every((d, i) => i === 0 || d === days[i - 1] + 1));
 
-console.log('\nAn installment due date is not moved by a transition');
-// Day 45 from 2026-09-28 is 2026-11-11, which crosses the fall back. A member
-// charged a day early or late because of daylight saving is a support call and a
-// refund argument.
-const s = installmentSchedule('two_payments', '2026-09-28');
-eq('Day 1 is the start date', s[0].due_on, '2026-09-28');
-eq('Day 45 lands on 2026-11-11, across the transition', s[1].due_on, '2026-11-11');
-// The three-payment plan was removed with the 2026-09-29 repricing, so the Day 31
-// and Day 61 cases went with it. Day 45 still crosses the November transition,
-// which is the case this file exists for.
+console.log('\nA program day is not moved by a transition');
+// THESE CASES USED TO GO THROUGH installmentSchedule('two_payments', ...), on Day
+// 45. Payment plans were removed on 2026-12-06, so there is no Day 45 and no due
+// date to move. The PROPERTY is unchanged and still worth proving: adding a
+// number of days to a calendar date must land on the intended calendar day even
+// when a transition falls in between. It is now proved on addDays, which is what
+// every remaining date in the program is computed with, over the same real
+// transitions and the same spans.
+//
+// Being a day out still matters. It is day 90 now rather than an installment: a
+// comparison panel booked a day early, not a card charged a day early.
+eq('44 days after 2026-09-28 is 2026-11-11, across the Chicago fall back',
+   addDays('2026-09-28', 44), '2026-11-11');
 // Southern hemisphere, transition in the other direction.
-const sa = installmentSchedule('two_payments', '2026-09-20');
-eq('Day 45 from 20 September, Auckland springing forward in between', sa[1].due_on, '2026-11-03');
+eq('44 days after 2026-09-20, Auckland springing forward in between',
+   addDays('2026-09-20', 44), '2026-11-03');
+// The one that is not hypothetical: the internal member's day 90.
+eq('day 90 from 2026-08-11 is 2026-11-08, with the fall back seven days before it',
+   addDays('2026-08-11', 89), '2026-11-08');
 
 console.log('\nThe check-in stamps a time in the participant’s zone, on both sides');
 // Extracted from the shipped page rather than reimplemented, the same way the
@@ -175,7 +180,7 @@ const seeds = [
     return d.toISOString().slice(0, 10) !== '2026-11-02' || true;
   }],
   ['a server side local date', () => localDate('America/Chicago', '2026-11-02T05:30:00Z') !== '2026-11-02'],
-  ['an installment moved by the transition', () => installmentSchedule('two_payments', '2026-09-28')[1].due_on === '2026-11-11'],
+  ['a program day moved by the transition', () => addDays('2026-09-28', 44) === '2026-11-11'],
   ['a repeated program day number', () => new Set(days).size === 90],
 ];
 for (const [name, fn] of seeds) ok(`seeded "${name}" is detected`, fn() === true);

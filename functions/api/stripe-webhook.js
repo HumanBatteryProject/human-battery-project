@@ -14,10 +14,11 @@
 //      A paying customer would have got a membership, no payment record, no
 //      onboarding, and an unbounded retry loop.
 //
-//   2. It branched on plan.mode === 'payment'. There is no `mode` in PLANS, so
+//   2. It branched on plan.mode === 'payment'. There was no `mode` on a plan, so
 //      the comparison was always false and every plan took the subscription
-//      branch. It then read plan.amount_cents, which also does not exist, and
-//      wrote payment rows with amount_cents undefined.
+//      branch. It then read plan.amount_cents, which also did not exist, and
+//      wrote payment rows with amount_cents undefined. (Plans themselves were
+//      removed on 2026-12-06; the program is one charge.)
 //
 //   3. webhook_events existed as a table with a unique index on
 //      (provider, event_id) and NOTHING WROTE TO IT. There was no duplicate
@@ -27,6 +28,9 @@
 //   4. onInvoiceFailed patched every pending payment for the subscription, so one
 //      failed installment marked the remaining installments failed too, which
 //      would offer a weekly recovery plan for money that was never attempted.
+//      Kept as history: program installments no longer exist, but invoice.paid and
+//      invoice.payment_failed are still load-bearing for CONTINUATION, which is a
+//      real subscription and does renew.
 //
 // HOW DUPLICATES AND ORDER ARE HANDLED NOW. Every event is claimed in
 // webhook_events BEFORE it is processed, by inserting its id. The unique index
@@ -39,7 +43,7 @@
 // =====================================================================
 
 import Stripe from 'stripe';
-import { json, supabase } from './_payments.js';
+import { json, supabase, PROGRAM_PLAN, PROGRAM_INSTALLMENT_NO } from './_payments.js';
 import { isHandled, isStale, eventIso, sessionIntent } from './_webhook.js';
 import { isContinuationKind, continuationDates, addDays } from './_continuation.js';
 import { scrub } from './_redact.js';
@@ -230,9 +234,8 @@ async function onCheckoutCompleted(context, env, stripe, event) {
     });
   }
 
-  // Installment 1 was charged at checkout. The rest are scheduled as pending for
-  // billing-run.js to charge off session on their due dates.
-  await recordFirstPayment(env, clientId, membershipId, intent, session);
+  // The one charge was taken at checkout. Nothing follows it.
+  await recordTheCharge(env, clientId, membershipId, intent, session);
 
   // The onboarding agent calls Anthropic twice and sends mail, which takes far
   // longer than Stripe will wait. A slow 200 is retried, and a retry would run
@@ -331,25 +334,34 @@ async function grantContinuation(env, event, session, intent) {
   });
 }
 
-async function recordFirstPayment(env, clientId, membershipId, intent, session) {
-  // MARK PAID, do not insert.
+async function recordTheCharge(env, clientId, membershipId, intent, session) {
+  // ONE payment, and this is where it is recorded.
   //
-  // enroll.js already wrote the whole installment schedule as pending rows, and
-  // payments_one_per_installment is unique on (client_id, plan, installment_no)
-  // where weekly_plan_id is null. So an insert here always collides with the row
-  // that is supposed to be updated.
+  // CHANGED 2026-12-06 with the move to a single charge. This used to be
+  // recordFirstPayment, and its rule was "MARK PAID, do not insert", because
+  // enroll.js had already written the whole installment schedule as pending rows
+  // and an insert would collide with the row that was supposed to be updated.
+  // enroll.js no longer writes payment rows at all, so inserting IS the normal
+  // path and finding an existing row is the exception.
   //
-  // Nor can that be papered over with on_conflict. I tried
-  // on_conflict=client_id,plan,installment_no and Postgres refused outright:
-  // "there is no unique or exclusion constraint matching the ON CONFLICT
-  // specification", because that index is PARTIAL and a conflict target cannot be
-  // inferred from a partial index without repeating its predicate. Using
-  // (stripe_checkout_session, installment_no) instead, which is a full index,
-  // merely moves the collision: the scheduled row has no checkout session, so the
-  // upsert inserts and then violates the other index. Proved both against the
-  // live database rather than reasoned about.
-  const scheduled = await supabase(env,
-    `payments?client_id=eq.${clientId}&plan=eq.${intent.plan}&installment_no=eq.1` +
+  // The update branch is kept rather than deleted, for two reasons. A row may
+  // exist from before this change, and a row may exist because somebody enrolled
+  // by hand; in both cases marking it paid is right and a second row would be
+  // wrong. payments_one_per_installment is unique on (client_id, plan,
+  // installment_no) where weekly_plan_id is null, so the database would refuse
+  // the duplicate anyway: this just refuses it in a way that records the money.
+  //
+  // WHY NOT on_conflict. Tried on_conflict=client_id,plan,installment_no and
+  // Postgres refused outright, "there is no unique or exclusion constraint
+  // matching the ON CONFLICT specification", because that index is PARTIAL and a
+  // conflict target cannot be inferred from a partial index without repeating its
+  // predicate. Using (stripe_checkout_session, installment_no) instead, which is a
+  // full index, merely moves the collision: an existing row has no checkout
+  // session, so the upsert inserts and then violates the other index. Both proved
+  // against the live database rather than reasoned about.
+  const existing = await supabase(env,
+    `payments?client_id=eq.${clientId}&plan=eq.${PROGRAM_PLAN}` +
+    `&installment_no=eq.${PROGRAM_INSTALLMENT_NO}` +
     `&weekly_plan_id=is.null&select=id,status&limit=1`);
 
   const paidFields = {
@@ -362,29 +374,31 @@ async function recordFirstPayment(env, clientId, membershipId, intent, session) 
     failure_reason: null,
   };
 
-  if (scheduled && scheduled.length) {
-    if (scheduled[0].status === 'paid') return;   // a replay that got this far
-    await supabase(env, `payments?id=eq.${scheduled[0].id}`, {
+  if (existing && existing.length) {
+    if (existing[0].status === 'paid') return;   // a replay that got this far
+    await supabase(env, `payments?id=eq.${existing[0].id}`, {
       method: 'PATCH', headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(paidFields),
     });
     return;
   }
 
-  // No schedule exists, which means enroll.js has not run for this person. The
-  // payment is still real and must be recorded rather than dropped.
-  console.error(`[webhook] no scheduled installment 1 for ${clientId} on ${intent.plan}, recording the payment on its own`);
   await supabase(env, 'payments', {
     method: 'POST', headers: { Prefer: 'return=minimal' },
     body: JSON.stringify({
-      client_id: clientId, membership_id: membershipId, plan: intent.plan,
-      installment_no: 1, currency: 'usd', ...paidFields,
+      client_id: clientId, membership_id: membershipId, plan: PROGRAM_PLAN,
+      installment_no: PROGRAM_INSTALLMENT_NO, currency: 'usd', ...paidFields,
     }),
   });
 }
 
 // ---------------------------------------------------------------------
-// payment_intent.succeeded: the off session installment charges
+// payment_intent.succeeded
+//
+// Kept. The program's single charge arrives as checkout.session.completed, which
+// records it, and this handler then finds the row already paid and returns. It
+// still matters for a charge whose intent we recorded before the session
+// completed, and for anything Stripe confirms out of band.
 // ---------------------------------------------------------------------
 async function onPaymentSucceeded(env, event) {
   const pi = event.data.object;

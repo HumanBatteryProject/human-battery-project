@@ -153,11 +153,25 @@ eq('an event we do not act on is not handled', isHandled('customer.created'), fa
 
 console.log('\nWhat a checkout session means is read, never inferred');
 {
+  // THE RETIRED PLAN NAME HERE IS DELIBERATE, and it is not stale. three_payments
+  // was removed on 2026-09-29 and two_payments on 2026-12-06, but Stripe can
+  // redeliver an event for days and keeps old events queryable far longer, so the
+  // webhook has to stay able to READ a session minted under a plan the product no
+  // longer sells. sessionIntent takes the kind from metadata rather than inferring
+  // it, which is exactly what makes that safe, and this case is the proof. Changing
+  // it to the current shape would delete the coverage and prove nothing new.
   const i = sessionIntent({ metadata: { kind: 'program', plan: 'three_payments',
     application_id: 'a1', program_total_cents: '80000', installments: '3' } });
   eq('a program session is a program', i.kind, 'program');
-  eq('with its plan', i.plan, 'three_payments');
+  eq('a retired plan name is still read back, not rejected', i.plan, 'three_payments');
   eq('and the DISCOUNTED total, as an integer', i.total_cents, 80000);
+}
+{
+  // The shape checkout writes now.
+  const i = sessionIntent({ metadata: { kind: 'program', plan: 'paid_in_full',
+    application_id: 'a1', program_total_cents: '14999', installments: '1' } });
+  eq('the current shape is one charge', i.installments, 1);
+  eq('at the current price', i.total_cents, 14999);
 }
 {
   const i = sessionIntent({ metadata: { kind: 'continuation_annual', client_id: 'c1',

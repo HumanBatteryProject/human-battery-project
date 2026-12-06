@@ -24,8 +24,8 @@ billed as a subscription that keeps charging after day 90, is now structurally
 impossible rather than prevented by bookkeeping.
 
 The amount is computed server-side from `PROGRAM_TOTAL_CENTS` and
-`program_settings`. The browser sends a plan key, never a price. Otherwise
-anyone can pay a dollar.
+`program_settings`. The browser sends `{ plan: 'program' }` and never a price.
+Otherwise anyone can pay a dollar.
 
 **What this section used to say, and why it is gone.** It described $1,000 for
 "cohort 01" across three installment plans billed on day 30 and day 60, using a
@@ -39,7 +39,7 @@ there are no cohorts since migration 061, the three-payment plan went on
 ## Files
 
 ```
-functions/api/_payments.js        pricing, plan shapes, Supabase helper
+functions/api/_payments.js        the price, the stored plan value, Supabase helper
 functions/api/checkout.js         POST /api/checkout  → Checkout Session URL
 functions/api/stripe-webhook.js   POST /api/stripe-webhook
 migrations/011_stripe.sql         Stripe columns + idempotency index
@@ -87,7 +87,7 @@ That index is deliberately **not** partial. A partial unique index cannot satisf
 
 ## Access control
 
-Checkout requires an application with `status = 'accepted'`. Thirty seats is a reviewed list, not an open shopping cart, and this prevents someone finding the endpoint and enrolling themselves.
+Checkout requires an application with `status = 'accepted'`. Enrolment is uncapped and there are no seats and no cohorts since migration 061, so the accepted application is the only gate, and it is what prevents someone finding the endpoint and enrolling themselves. Applying is additionally on hold entirely: `APPLICATIONS_OPEN` is `false` and `closedToPublic(false)` at the top of `checkout.js` shuts the public route outright.
 
 Application statuses: `new` → `reviewing` → `accepted` → `enrolled`, plus `waitlisted`, `declined`, `withdrawn`.
 

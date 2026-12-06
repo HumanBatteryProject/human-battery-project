@@ -1,20 +1,37 @@
 // =====================================================================
 // Shared payment configuration.
 //
-// The program fee is a FIXED TOTAL that ends at day 90. It is a payment
-// plan, not a subscription. Billing it as a subscription would keep
-// charging people after the program ends, the single most common way
-// this gets built wrong.
+// ONE PAYMENT. Ruled by the owner 2026-12-06: the ninety day program is a single
+// charge of $149.99 before tax, taken once when the participant starts. There is
+// no payment plan. Not "paid in full" as one option among several, which is what
+// this file described until that ruling: one charge is the only way to buy the
+// program.
 //
-// Implementation: Subscription Schedules with a fixed iteration count
-// and end_behavior 'cancel'. Stripe stops on its own after the last
-// installment. Nothing depends on us remembering to cancel.
+// WHAT THIS FILE USED TO HOLD, AND WHY NONE OF IT IS NEEDED NOW.
+//   PLANS                  two options, each with explicit program-day numbers
+//   installmentAmounts()    split a total, rounding, last installment absorbs
+//   installmentSchedule()   those amounts against real calendar dates
+//   planSummary()           both of the above, formatted for a screen
+//   isValidPlan()           membership test on PLANS
+//
+// Every one of them existed to answer "how do we divide this total and when does
+// each piece fall due". A single charge has no division and no later due date, so
+// the question is gone rather than simplified. Deleting the machinery is therefore
+// the honest change: keeping installmentAmounts() for a list of length one would
+// leave a splitter that no longer splits, and the next person would reasonably
+// assume a plan still existed somewhere.
+//
+// Continuation is untouched and is a REAL subscription. It genuinely renews until
+// somebody stops it, so invoice.paid and invoice.payment_failed in the webhook are
+// still load-bearing. See _continuation.js.
 // =====================================================================
 
 export const CURRENCY = 'usd';
 
-// Single source of truth. Must match cohorts.price_cents in the database.
-export const PROGRAM_TOTAL_CENTS = 14999; // $149.99. Lives here rather than in program_settings only because Stripe needs it at request time.
+// Single source of truth for the amount Stripe is asked for at request time.
+// program_settings.program_price_cents is the other home, and
+// scripts/check_price_drift.py is what stops the two drifting.
+export const PROGRAM_TOTAL_CENTS = 14999; // $149.99, one payment, before tax.
 
 // TAX IS NOT IN THE TOTAL. The program is $149.99 plus whatever sales tax the
 // participant's own state charges, so the number above is the pre-tax price and
@@ -23,121 +40,26 @@ export const PROGRAM_TOTAL_CENTS = 14999; // $149.99. Lives here rather than in 
 // in this repository would be stale the first time a state changed one.
 // See functions/api/_tax.js.
 
-// The two options. Both are the SAME $149.99 before tax; only the timing differs.
-// Day 1 is the participant's start date, so Day N is day_zero + (N - 1) days.
+// What goes in payments.plan for the program charge.
 //
-// WHY THE DAY NUMBERS ARE HERE AND NOT AN INTERVAL. The old version billed every
-// 30 days, which is not what was asked for: two payments fall on Day 1 and Day
-// 45, which is 44 days apart. Explicit day numbers cannot be wrong by a
-// fortnight.
-//
-// THREE PAYMENTS WAS REMOVED on 2026-09-29 with the price change. The new pricing
-// names two options and only two. No participant was on the third: the only
-// payment row in the database belongs to the internal member.
-export const PLANS = {
-  paid_in_full: {
-    label: 'Pay in full',
-    installments: 1,
-    days: [1],
-  },
-  two_payments: {
-    label: 'Two payments',
-    installments: 2,
-    days: [1, 45],
-  },
-};
+// WHY THIS IS STILL CALLED paid_in_full. payments.plan is NOT NULL and typed
+// payment_plan, an enum whose values are paid_in_full, two_payments,
+// three_payments and weekly_recovery. Of those, paid_in_full is the one that
+// accurately describes a single charge, and using it needs no migration. The two
+// retired values remain in the enum: dropping an enum value is a schema change
+// and is the owner's to approve, and nothing is written with them.
+export const PROGRAM_PLAN = 'paid_in_full';
 
-// Splitting a total that does not divide. Each installment is the total divided
-// by the count, ROUNDED, and the last one absorbs whatever is left over, which
-// may be a cent less or a cent more.
-//
-// WHY ROUNDED AND NOT FLOORED. Both answers were ruled explicitly, and only
-// rounding gives both:
-//   $149.99 over 2  ->  75.00, 74.99   (floor gives 74.99, 75.00)
-//   $119.99 over 2  ->  60.00,  59.99   (the 20 percent discount case)
-// Flooring would move the odd cent from the last installment to the first, which
-// is a schedule a cent different from the one that was ruled.
-//
-// NOTE ON THE HEADLINE. Two payments of $74.99 would total $149.98, a cent under
-// the $149.99 price. The total is what was ruled, so the first installment
-// carries the odd cent and the schedule is $75.00 then $74.99.
-//
-// totalCents is a parameter so a discounted total splits by the same rule. Two
-// different splitters, one for list price and one for discounted, is how the
-// installments stop summing to what was agreed.
-export function installmentAmounts(planKey, totalCents = PROGRAM_TOTAL_CENTS) {
-  const plan = PLANS[planKey];
-  if (!plan) throw new Error(`unknown plan: ${planKey}`);
-  if (!Number.isInteger(totalCents) || totalCents < 0) {
-    throw new Error(`total must be a whole number of cents, got ${JSON.stringify(totalCents)}`);
-  }
-  const n = plan.installments;
-  const base = Math.round(totalCents / n);
-  const amounts = Array(n).fill(base);
-  amounts[n - 1] = totalCents - base * (n - 1);
-  return amounts;
-}
-
-/**
- * The full schedule for a plan, as rows ready for the payments table.
- *
- * dayZero is the participant's start date as YYYY-MM-DD. Dates are computed in
- * plain date arithmetic at midday UTC, then truncated, which keeps a due date on
- * the intended calendar day regardless of the participant's offset. The
- * participant's timezone decides WHEN on that day the charge runs, and that is
- * the billing job's business, not this function's.
- *
- * @returns {{installment_no:number, amount_cents:number, due_on:string, program_day:number}[]}
- */
-export function installmentSchedule(planKey, dayZero, totalCents = PROGRAM_TOTAL_CENTS) {
-  const plan = PLANS[planKey];
-  if (!plan) throw new Error(`unknown plan: ${planKey}`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dayZero || ''))) {
-    throw new Error(`day zero must be YYYY-MM-DD, got ${JSON.stringify(dayZero)}`);
-  }
-  const amounts = installmentAmounts(planKey, totalCents);
-  return plan.days.map((programDay, i) => {
-    const d = new Date(dayZero + 'T12:00:00Z');
-    d.setUTCDate(d.getUTCDate() + (programDay - 1));   // Day 1 IS day zero
-    return {
-      installment_no: i + 1,
-      amount_cents: amounts[i],
-      due_on: d.toISOString().slice(0, 10),
-      program_day: programDay,
-    };
-  });
-}
+// The program charge is a one-off, so there is exactly one payments row and its
+// installment_no is 1. Named rather than written as a bare 1 at four call sites.
+// payments_installment_no_check still allows 1 to 3; only 1 is ever used.
+export const PROGRAM_INSTALLMENT_NO = 1;
 
 // What checkout and the billing portal show. Money formatted in exactly one
 // place, so two surfaces cannot disagree about a price.
 export function money(cents) {
   return '$' + (cents / 100).toLocaleString('en-US',
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-export function planSummary(planKey, dayZero, totalCents = PROGRAM_TOTAL_CENTS) {
-  const plan = PLANS[planKey];
-  const rows = dayZero ? installmentSchedule(planKey, dayZero, totalCents) : null;
-  const amounts = installmentAmounts(planKey, totalCents);
-  return {
-    key: planKey,
-    label: plan.label,
-    total_cents: totalCents,
-    total: money(totalCents),
-    installments: plan.installments,
-    schedule: (rows || plan.days.map((d, i) => ({ program_day: d, amount_cents: amounts[i] })))
-      .map((r) => ({
-        installment_no: r.installment_no || (plan.days.indexOf(r.program_day) + 1),
-        program_day: r.program_day,
-        amount_cents: r.amount_cents,
-        amount: money(r.amount_cents),
-        due_on: r.due_on || null,
-      })),
-  };
-}
-
-export function isValidPlan(key) {
-  return Object.prototype.hasOwnProperty.call(PLANS, key);
 }
 
 export function json(body, status = 200) {

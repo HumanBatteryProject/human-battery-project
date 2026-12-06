@@ -1,25 +1,27 @@
 // Cloudflare Pages Function. POST /api/enroll
 //
-// Turns a chosen payment option into ONE entitlement and the right number of
-// scheduled charges. Repriced 29 September: two options, both for the same
-// $149.99 before tax,
-// and the program entitlement begins on Day 1 for every option.
+// The staff enrolment path. Turns an open membership into ONE program
+// entitlement running Day 1 to Day 90, and redeems a discount if one was used.
 //
-// WHY THE DATABASE IS AUTHORITATIVE AND STRIPE IS NOT. The schedule is written
-// here, as payment rows with due dates, and the billing job charges what is due.
-// The alternative, letting a Stripe subscription schedule hold the truth, was
-// rejected for two reasons: the ruled day numbers are not a uniform interval (Day
-// 1 to Day 45 is 44 days, Day 1 to Day 31 is 30), so one interval_count cannot
-// express both options and would silently produce the wrong date for one of them;
-// and a schedule that lives only at the vendor cannot be shown in the billing
-// portal or the admin screen without a round trip that may fail.
+// IT NO LONGER WRITES PAYMENT ROWS, and that changed on 2026-12-06 with the move
+// to a single charge. It used to write the whole installment schedule here, as
+// pending payments with due dates, so that billing-run.js could charge each one
+// off session when it fell due. With one charge there is no schedule: the money
+// is taken at checkout, on session, with the cardholder present, and the webhook
+// records the one payments row that results.
 //
-// Stripe still takes the money. What it does not do is decide when.
+// WHY IT DOES NOT WRITE A SINGLE PENDING ROW EITHER, which was the tempting
+// middle option. A pending row is a promise that something will charge it, and
+// the only thing that could is billing-run.js charging off session. That needs a
+// saved payment method, and checkout.js deliberately no longer saves one, because
+// a card kept on file for an installment that cannot exist is a credential held
+// for no purpose. So a pending program row would sit there forever being reported
+// as 'blocked', which reads like a fault and is not one.
+//
+// The entitlement, not the payment schedule, is what this endpoint is for.
 
 import { json, db, hasServiceSecret, verifyStaff } from './_agent.js';
-import {
-  PLANS, isValidPlan, installmentSchedule, planSummary, PROGRAM_TOTAL_CENTS, CURRENCY,
-} from './_payments.js';
+import { PROGRAM_PLAN, PROGRAM_TOTAL_CENTS } from './_payments.js';
 import { quote, quoteBalances } from './_discounts.js';
 
 export const PROGRAM_DAYS = 90;
@@ -59,12 +61,18 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
 
   const clientId = String(body.client_id || '').trim();
-  const plan = String(body.plan || '').trim();
   const dryRun = body.dry_run === true;
 
   if (!clientId) return json({ error: 'client_id required' }, 400);
-  if (!isValidPlan(plan)) {
-    return json({ error: 'plan must be one of: ' + Object.keys(PLANS).join(', ') }, 400);
+  // A `plan` in the body is REFUSED rather than ignored. A caller still sending
+  // one believes it is choosing something, and silently enrolling them on the one
+  // option that exists would be answering a different question than they asked.
+  if (body.plan !== undefined) {
+    return json({
+      error: 'There is no payment plan to choose. The program is one charge of '
+           + '$149.99 plus tax, so this endpoint takes no plan.',
+      remove: 'plan',
+    }, 400);
   }
 
   const sb = db(env);
@@ -91,26 +99,31 @@ export async function onRequestPost({ request, env }) {
   // participant chose to use it and would find out from their card statement.
   if (discountRejected) return json({ error: discountRejected, discount_rejected: true }, 409);
 
-  const q = quote({ planKey: plan, dayZero: m.day_zero,
-                    listCents: PROGRAM_TOTAL_CENTS, discount });
+  const q = quote({ listCents: PROGRAM_TOTAL_CENTS, discount });
   if (!quoteBalances(q)) {
-    return json({ error: 'the quote did not balance, refusing to write a schedule' }, 500);
+    return json({ error: 'the quote did not balance, refusing to enrol' }, 500);
   }
 
-  const schedule = installmentSchedule(plan, m.day_zero, q.charged_cents);
-  const summary = planSummary(plan, m.day_zero, q.charged_cents);
-
-  // The entitlement runs Day 1 to Day 90 inclusive, for every option. A person on
-  // three payments is not buying less program.
+  // The entitlement runs Day 1 to Day 90 inclusive. Day 1 IS day zero, not the
+  // day after it, so day N is day_zero + (N - 1) and day 90 is day_zero + 89.
+  //
+  // This convention used to live in installmentSchedule() in _payments.js as well,
+  // and onboarding_fixtures checked the two agreed, because a participant charged
+  // on a different day from the one their plan called Day 1 is a support call.
+  // There is no schedule now, so the entitlement is the only place it is applied
+  // and this is the line the fixture reads.
+  //
+  // Midday UTC deliberately: a 23 or 25 hour local day cannot move the result.
   const end = new Date(m.day_zero + 'T12:00:00Z');
-  end.setUTCDate(end.getUTCDate() + PROGRAM_DAYS - 1);
+  end.setUTCDate(end.getUTCDate() + (PROGRAM_DAYS - 1));
   const effectiveTo = end.toISOString().slice(0, 10);
 
   const stripe = stripeState(env);
 
   if (dryRun) {
     return json({
-      ok: true, dry_run: true, client_id: clientId, plan, summary, quote: q,
+      ok: true, dry_run: true, client_id: clientId, quote: q,
+      charges: { count: 1, amount: q.charged, when: 'once, at checkout' },
       entitlement: { kind: 'program', effective_from: m.day_zero, effective_to: effectiveTo },
       stripe_ready: stripe.ready, stripe_note: stripe.why,
     });
@@ -130,45 +143,36 @@ export async function onRequestPost({ request, env }) {
     entitlementId = rows && rows[0] && rows[0].id;
   }
 
-  // The schedule. The unique index on (client_id, plan, installment_no) is what
-  // makes a second run a no-op rather than a second set of charges.
-  let scheduled = 0, skipped = 0;
-  for (const row of schedule) {
-    try {
-      await sb.insert('payments', {
-        client_id: clientId, membership_id: m.id, plan,
-        installment_no: row.installment_no, amount_cents: row.amount_cents,
-        currency: CURRENCY, status: 'pending', due_on: row.due_on,
-      });
-      scheduled++;
-    } catch (e) {
-      // A duplicate key here is the correct outcome of a replay, not an error.
-      if (/duplicate key|23505/.test(String(e))) skipped++;
-      else return json({ error: String(e).slice(0, 300), scheduled, skipped }, 500);
-    }
-  }
-
-  // Redeemed only after the schedule exists, and only once: the unique index on
-  // (discount_id, client_id) plus the atomic use-limit increment inside
+  // Redeemed only after the entitlement exists, and only once: the unique index
+  // on (discount_id, client_id) plus the atomic use-limit increment inside
   // redeem_discount are what stop a replay counting twice.
+  //
+  // The gate used to be "only if we wrote schedule rows". There are no schedule
+  // rows now, so it is the entitlement: a redemption recorded against a client
+  // with no entitlement would be a discount spent on nothing.
   let redemption = null;
-  if (discount && scheduled > 0) {
+  if (discount && entitlementId) {
     redemption = await sb.rpc('redeem_discount', {
       p_discount: discount.id, p_client: clientId, p_target: 'program',
-      p_plan: plan, p_list_cents: q.list_cents, p_discount_cents: q.discount_cents,
+      p_plan: PROGRAM_PLAN, p_list_cents: q.list_cents, p_discount_cents: q.discount_cents,
     });
   }
 
   return json({
-    ok: true, client_id: clientId, plan, summary, quote: q, redemption,
+    ok: true, client_id: clientId, quote: q, redemption,
     entitlement_id: entitlementId,
     entitlement: { kind: 'program', effective_from: m.day_zero, effective_to: effectiveTo },
-    scheduled, skipped_as_duplicate: skipped,
+    // ONE charge, and this endpoint does not schedule it. Reported in as many
+    // words, because the previous version answered with `scheduled: 2` and a
+    // caller reading `scheduled: 0` would reasonably think something failed.
+    charges: { count: 1, amount: q.charged, when: 'once, at checkout',
+               scheduled_here: 0,
+               note: 'The program is charged on session at checkout. Nothing is '
+                   + 'scheduled for later, so no pending payments row is written.' },
     total_cents: PROGRAM_TOTAL_CENTS,
     // Said plainly rather than implied by a missing field.
     stripe_ready: stripe.ready,
     stripe_note: stripe.why,
-    charges_taken: stripe.ready ? 'attempted' : 'none, Stripe is not configured',
   });
 }
 
