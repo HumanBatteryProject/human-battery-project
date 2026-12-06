@@ -130,10 +130,46 @@ worst possible way: the payment succeeds at Stripe, the webhook fails
 signature verification with a 500, Stripe retries and every retry fails, and
 no membership and no onboarding is created for someone who has paid. The money
 arrives and the program does not start. Verify a live test charge creates a
-`memberships` row before the first real client pays. Payments are parked until
+`memberships` row before the first real client pays. ~~Payments are parked until
 HBP is incorporated and Stripe is set up under the new entity; both variables
 are the literal placeholders `sk_test_` and `whsec_` until then, and
-`checkout.js` and `stripe-webhook.js` are not to be edited meanwhile.
+`checkout.js` and `stripe-webhook.js` are not to be edited meanwhile.~~
+
+**Amended 2026-12-06. The park is lifted, because its own condition was met.**
+The struck sentence above is kept rather than deleted, because the reason the
+park existed is the reason it could end: it was conditional on an entity and a
+Stripe account, and both now exist.
+
+**The Human Battery Project is a product owned by Alpha One Entertainment, LLC.**
+It runs on the Alpha One EIN and the Alpha One Stripe account. That account is
+live under the LLC with the business profile and the payout bank account
+complete, so "incorporated, and Stripe set up under the entity" is satisfied and
+there is no new entity still to come. `checkout.js` and `stripe-webhook.js` may
+now be edited.
+
+**Everything else in this rule survives the amendment, and the first paragraph
+is the part that still bites.** Two secrets, not one. Going live is swapping
+BOTH `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to the live endpoint's own
+values, and a live test charge has to create a `memberships` row before the
+first real client pays. Both variables are still the literal placeholders
+`sk_test_` and `whsec_` in `.dev.vars`, and neither is in Cloudflare yet, so
+`stripeState()` still refuses every charge. Lifting the park removed a rule
+against editing two files. It did not put a working key anywhere.
+
+**This amendment does not unpark enrollment, and the two are separate switches.**
+`APPLICATIONS_OPEN` in `functions/api/_applications_closed.js` stays `false`, and
+the `closedToPublic(false)` call at the top of `checkout.js` stays exactly as it
+is. Nothing from the public site may reach a payment. A lifted payments park
+means the code may be worked on; an open enrollment means a stranger may buy,
+and only Micah opens that.
+
+**Rule 8a and why there is no foundational-model entry for this.** 8a records an
+amendment two ways: a dated changelog entry at the top of the foundational model,
+and a dated line on the rule itself. The changelog at the top of that document
+records BOOK changes, and both entries in it say "Amended to match the revised
+book." The book did not change here, a business condition was met, and the
+foundational model has no position on Stripe. So this carries the dated line and
+no changelog entry, which is the same way 8d and 8e were amended on 2026-09-24.
 
 **8d. Frontier dimensions are model structure, not missing patient data.**
 `charge`, `redox` and `leak` carry no score, ever. Not a null standing in for a
