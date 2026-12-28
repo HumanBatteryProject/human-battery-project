@@ -101,11 +101,11 @@
 
   --rule:rgba(168,160,150,.16);
   --rule-2:rgba(168,160,150,.30);
-  --display:'Michroma',ui-sans-serif,system-ui,sans-serif;
+  --display:'Archivo',ui-sans-serif,system-ui,sans-serif;
   --body:'Spectral',Georgia,serif;
 
-  /* THE SAME DISPLAY-FACE STEPS AS THE MARKETING SITE, so Michroma has one
-     size and one tracking for the job of "micro label" here too. It had SEVEN
+  /* THE SAME DISPLAY-FACE STEPS AS THE MARKETING SITE, so the display face
+     has one size and one tracking for the job of "micro label" here too. It had SEVEN
      sizes (.52 to .72rem) and FIVE letter-spacings across the same handful of
      roles: buttons, table headers, field labels, tabs, chips.
      The portal keeps its own denser body scale on purpose, because it is a
@@ -124,9 +124,13 @@
   --fs-num:calc(var(--fs-base)*2.1);   /* the one hero number on a screen    */
   --fs-stat:calc(var(--fs-base)*1.5);  /* the paired stats beside it         */
 
-  /* Display face. Deliberately smaller per step than the body face, because
-     Michroma reads large: at equal size it overpowers the Spectral it sits
-     next to. Same relationship as the marketing site. */
+  /* Display face. Deliberately smaller per step than the body face. The
+     previous display face read large and overpowered the Spectral beside it
+     at equal size, which is where these steps came from. Archivo replaced it
+     on 2026-12-28 and does not, so these are now a little conservative. Not
+     recut here, for the same reason as the marketing site: the 6C work is the
+     mark, and the type scale is a separate decision. Same relationship as the
+     marketing site, whatever it is changed to. */
   --fs-h1:calc(var(--fs-base)*1.25);
   --fs-h2:calc(var(--fs-base)*.78);    /* uppercase section headers */
   --fs-h3:calc(var(--fs-base)*.70);    /* card subheadings          */
@@ -351,35 +355,41 @@ input[type=file]::file-selector-button{font-family:var(--display);font-size:var(
 
 
 /* ---- the portal wordmark ----
-   320px on desktop, full width less a 16px gutter on phones. It was 30px tall,
-   about 90px wide, which is well under the 120px gradient floor and read as a
-   smudge on the one set of screens a member sees every day.
+   320px on desktop, full width less a 16px gutter on phones. 320 is well above
+   the 140px threshold in mark-spec.json, so the header takes wordmark-dark.svg
+   and not the -small- file, and well above the 110px wordmark minimum.
 
-   CLEAR SPACE. 64px from any other element, as everywhere else. The asset
-   carries its own transparent margin, 25.55 percent of its height above the
-   ink and 32.46 percent below, which at a 320px render is 27px and 35px. The
-   margins below make up the difference: 40px top clears 64 with the built-in
-   27, and 32px bottom clears it with the built-in 35.
-   Horizontally the 16px gutter is the distance to the SCREEN EDGE, which is a
-   different measurement from the distance to an element, exactly as on the
-   marketing hero. */
+   REWRITTEN 2026-12-28. Every number in the old version of this comment
+   described the September asset: a 3:1 lockup with its own transparent margin
+   of 25.55 percent above the ink and 32.46 below, carrying THE and PROJECT
+   inside the image. The 6C wordmark is 937.70 x 133, so 7.05:1, it is tight to
+   the ink, and THE and PROJECT are not in it at all: they belong to the
+   lockup. At 320px wide it renders 45px tall.
+
+   CLEAR SPACE is 0.3 of the cap height of the main line, per mark-spec.json,
+   and the cap height is the full 133 units of the viewBox because the file is
+   tight. At a 320px render that is 45px of cap, so 13.6px of clear space, and
+   the 40px and 32px margins below clear it several times over. They are kept
+   at their old values rather than tightened: they were set to satisfy a 64px
+   rule that no longer applies, and loosening the mark's surroundings is not a
+   regression. */
 .bar .wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
 .bar img{display:block;width:100%;max-width:320px;height:auto;margin-inline:auto}
 
 /* THE SIGN-IN MARK IS THE BIG ONE. 640px, double the header, because the
    sign-in page is the first thing a member sees and at 320 it was not
-   readable. The colour was never the problem: the asset there is the same
-   A1 wordmark the hero uses, 6.57:1 at the 10th percentile of its
-   letterforms. The problem is stroke width in device pixels.
+   readable.
 
-   The wordmark is 3:1, and the cap height of the letterspaced small caps,
-   THE and PROJECT, is 7.46 percent of its height. So:
-     320px wide  ->  8.0px small caps   the screenshot, unreadable
-     640px wide  -> 15.9px small caps   this
-     800px wide  -> 19.9px small caps   the marketing hero
-   640 rather than 800 so the hero stays the largest instance of the mark and
-   the sign-in card, which is 560px, still sits under something wider than it
-   rather than beside something the same size. */
+   It takes the LOCKUP and not the wordmark, as of 2026-12-28. This is a hero
+   placement, and the lockup is what carries THE and PROJECT; the header bar
+   is a header and takes the wordmark. lockup-dark.svg is 937.70 x 251.31, so
+   3.73:1, and at 640px wide it renders 171px tall.
+
+   THE and PROJECT are set at 0.235 of the main line's cap height, per
+   mark-spec.json. The main line at 640px wide is about 91px of cap, so the
+   small caps are about 21px: comfortably readable, and the reason the old
+   note's 8px figure at 320px was not. 640 rather than 800 so the home hero
+   stays the largest instance of the mark. */
 /* The mark BREAKS OUT of its parent. login.html wraps the form in a
    main.wrap with an inline max-width of 26rem, 416px, which sizes the card.
    Left inside that, the wordmark inherits 416 and max-width 640 never binds:
@@ -394,9 +404,9 @@ input[type=file]::file-selector-button{font-family:var(--display);font-size:var(
   display:block;width:100%;max-width:none;height:auto;margin-inline:auto;
 }
 .bar img{margin-block:40px 32px}
-/* 40px top, not 0. The asset gives 25.55 percent of its height above the ink,
-   which is 27px at the 320px desktop render, so 40 is what carries it past 64.
-   Measured at 30.5px before this and it failed the rule. */
+/* 40px top, not 0. The 6C files are tight to the ink and carry no built-in
+   margin of their own, so these two values ARE the clear space rather than
+   topping one up. Both are far above the 0.3-of-cap-height the spec asks for. */
 .portal-mark img{margin-block:40px 32px}
 @media(max-width:400px){
   /* full width less a 16px gutter each side. The sign-in mark already gets

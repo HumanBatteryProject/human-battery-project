@@ -2,8 +2,8 @@
  * The Dawn shell every email is built in.
  *
  * Styled from docs/brand/HBP-Brand-Style-v3-Dawn.md: ivory surface, copper-deep
- * headings, Archivo for headings, Spectral for reading, the wordmark on the
- * indigo field with the trademark beside it as a separate element, 4px radius.
+ * headings, Archivo for headings, Spectral for reading, the 6C wordmark on the
+ * indigo field, 4px radius. No trademark symbol: the 6C mark carries none.
  *
  * WHY IT IS WRITTEN LIKE 2004. Gmail strips <style> blocks, Outlook renders with
  * Word, and neither supports flexbox, grid or web fonts. So this is tables and
@@ -27,26 +27,29 @@ const READ = "Georgia, 'Times New Roman', Times, serif";
 export const SITE = 'https://thehumanbatteryproject.com';
 export const REPLY_TO = 'drmicah@thehumanbatteryproject.com';
 
-// The mark, on the indigo field, with the trademark beside it as a SEPARATE
-// element. Mail clients cannot position an overlay reliably, so the symbol sits
-// in its own table cell against the end of the wordmark rather than on top of
-// it. The logo file is still never edited.
+// The 6C wordmark on the indigo field.
+//
+// A PNG AND NOT THE SVG. Mail clients do not render SVG reliably: Gmail strips
+// it, and Outlook's Word engine does not know what it is. wordmark-email@2x.png
+// is rendered from wordmark-dark.svg by scripts/build_brand_rasters.py at 960px,
+// which is 2x the 480px it is ever displayed at, so it stays sharp on a retina
+// client. Referenced by ABSOLUTE URL because an email has no origin to resolve
+// a relative path against.
+//
+// The nested table that held the trademark in its own cell is gone. The 6C mark
+// carries no separate symbol, so there is nothing to position beside it and the
+// one-cell layout is the whole block now.
+//
+// 240px displayed is well above the 140px threshold in mark-spec.json, so this
+// is the full wordmark and not the -small- file.
 function markBlock() {
   return `
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
          style="background:${T.field};border-radius:4px">
     <tr><td align="center" style="padding:26px 20px">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td style="vertical-align:top">
-            <img src="${SITE}/assets/wordmark.png?v=2" width="240" alt="The Human Battery Project"
-                 style="display:block;width:240px;max-width:62vw;height:auto;border:0">
-          </td>
-          <td style="vertical-align:top;padding-left:3px">
-            <span style="font-family:${HEAD};font-size:10px;line-height:1;color:${T.copperLight}">&#8482;</span>
-          </td>
-        </tr>
-      </table>
+      <img src="${SITE}/brand/wordmark-email@2x.png?v=3" width="240"
+           alt="The Human Battery Project"
+           style="display:block;width:240px;max-width:62vw;height:auto;border:0">
     </td></tr>
   </table>`;
 }
