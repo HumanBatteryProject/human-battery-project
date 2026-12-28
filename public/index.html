@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Human Battery Project</title>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/assets/mark-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="/assets/mark-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/assets/mark-192.png">
+<link rel="icon" href="/brand/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png?v=3" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png?v=3">
 <meta name="description" content="Your body is made of trillions of tiny batteries. A 90-day program that measures them with a blood panel and fitness tests, then measures again at day 90. The simple explanation.">
 <link rel="canonical" href="https://thehumanbatteryproject.com/">
 <meta property="og:title" content="The Human Battery Project">
 <meta property="og:description" content="A 90 day program. We measure what your body runs on, you change the inputs, and we measure again. Open enrollment, new starts on the 1st and 15th of every month.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://thehumanbatteryproject.com/assets/og-card.png?v=2">
+<meta property="og:image" content="https://thehumanbatteryproject.com/brand/share-card.png?v=3">
 <meta property="og:url" content="https://thehumanbatteryproject.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Human Battery Project">
 <meta name="twitter:description" content="A 90 day program. We measure what your body runs on, you change the inputs, and we measure again.">
-<meta name="twitter:image" content="https://thehumanbatteryproject.com/assets/og-card.png?v=2">
+<meta name="twitter:image" content="https://thehumanbatteryproject.com/brand/share-card.png?v=3">
 <meta name="theme-color" content="#0E1424">
-<link rel="stylesheet" href="/styles.css?v=59">
+<link rel="stylesheet" href="/styles.css?v=60">
 <style>
 /* ---------- illustrations ---------- */
 .fig{margin:2.4rem 0;padding:1.2rem 1.2rem 1rem;border:1px solid var(--rule,rgba(168,160,150,.16));border-radius:3px;background:var(--navy,#1C2742)}
@@ -42,7 +42,7 @@
   "@type": "Organization",
   "name": "The Human Battery Project",
   "url": "https://thehumanbatteryproject.com/",
-  "logo": "https://thehumanbatteryproject.com/assets/og-card.png?v=2",
+  "logo": "https://thehumanbatteryproject.com/brand/share-card.png?v=3",
   "description": "A 90-day measured health program. Baseline testing at day 0, a structured protocol, the same measurements repeated at day 90.",
   "email": "admin@thehumanbatteryproject.com",
   "sameAs": []
@@ -51,29 +51,21 @@
 </head>
 <body class="plain home heromark">
 
-<!-- THE LOADING SCREEN. The mark turns about its vertical axis like a coin and
-     stops face-on. Two copies back to back, the back one pre-rotated 180deg with
-     its backface hidden, so the mark reads correctly from both sides and is
-     never seen mirrored. Capped at four seconds. -->
+<!-- THE LOADING SCREEN. The mark fades up over 240ms and holds. It does not
+     turn: a wordmark that spins reads as a page that failed. The two back to
+     back copies the turn needed are gone with it, and so is the 3D context.
+     Capped at four seconds. -->
 <div id="loader">
   <div class="loader-mark">
-    <div class="loader-spin" id="loader-spin">
-      <span class="loader-face mk">
-        <img src="/assets/wordmark.png?v=2" width="2172" height="724" alt="The Human Battery Project">
-        <span class="tm">&#8482;</span>
-      </span>
-      <span class="loader-face back mk" aria-hidden="true">
-        <img src="/assets/wordmark.png?v=2" width="2172" height="724" alt="">
-        <span class="tm">&#8482;</span>
-      </span>
-    </div>
+    <img src="/brand/lockup-dark.svg?v=3" width="938" height="251"
+         alt="The Human Battery Project">
   </div>
 </div>
 
 <div class="page-reveal">
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><span class="mk"><img src="/assets/wordmark.png?v=2" width="2172" height="724" alt="The Human Battery Project"><span class="tm">&#8482;</span></span></a>
+    <a class="brand" href="/"><span class="mk"><img src="/brand/wordmark-dark.svg?v=3" width="938" height="133" alt="The Human Battery Project"></span></a>
     <nav class="mainnav" aria-label="Sections">
       <div class="navwrap">
         <input type="checkbox" id="navtoggle" class="navtoggle-cb">
@@ -124,8 +116,8 @@
          The gradient wordmark is correct HERE and only here, because this is
          the one place it renders far above the 120px floor. -->
     <h1 class="landing-mark">
-      <span class="mk"><img src="/assets/wordmark.png?v=2" width="2172" height="724"
-           alt="The Human Battery Project"><span class="tm">&#8482;</span></span>
+      <span class="mk"><img src="/brand/lockup-dark-tm.svg?v=3" width="938" height="251"
+           alt="The Human Battery Project"></span>
     </h1>
 
 
@@ -1525,19 +1517,15 @@ form.addEventListener('submit', function(e){
 </script>
 
 <script>
-/* The loader finishes the turn it is on, so the mark always lands face-on, then
-   holds half a second before the page comes in. animationiteration fires at the
-   end of a cycle, which is the only way to stop on a whole turn without guessing
-   how far through it we are. */
+/* The mark fades up over 240ms, holds briefly, then the page comes in. There
+   is no turn to finish any more, so there is no animationiteration to wait on
+   and no settled state: the only timing left is the hold and the 4s cap. */
 (function(){
   var loader = document.getElementById('loader');
-  var spin = document.getElementById('loader-spin');
   if (!loader) return;
   document.body.classList.add('loading');
 
-  var ready = false, finished = false;
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  var finished = false;
   function reveal(){
     if (finished) return;
     finished = true;
@@ -1546,25 +1534,13 @@ form.addEventListener('submit', function(e){
     setTimeout(function(){ loader.setAttribute('hidden', ''); }, 500);
   }
 
-  function land(){
-    if (spin) spin.classList.add('settled');   /* stop on a whole turn, face-on */
-    setTimeout(reveal, 500);                   /* hold, then bring the page in */
-  }
-
-  function finish(){
-    if (ready) return;
-    ready = true;
-    if (reduced || !spin) { land(); return; }
-    spin.addEventListener('animationiteration', land, { once: true });
-    /* If the animation is not running, do not wait for an event that will never
-       fire. One turn is three seconds. */
-    setTimeout(function(){ if (!finished) land(); }, 3200);
-  }
+  /* 240ms of fade, then a short hold so the mark is read rather than glimpsed. */
+  function finish(){ setTimeout(reveal, 420); }
 
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish);
 
-  setTimeout(finish, 4000);   /* the cap, from first paint */
+  setTimeout(reveal, 4000);   /* the cap, from first paint */
 })();
 </script>
 </div>

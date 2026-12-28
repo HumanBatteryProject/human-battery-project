@@ -10,3 +10,8 @@
 
 /assets/*
   Cache-Control: public, max-age=604800
+
+# The 6C mark. Same seven days as /assets/*, and the <img> srcs carry ?v=3 for
+# the same reason: a rebuilt mark needs a new ?v=, on purpose.
+/brand/*
+  Cache-Control: public, max-age=604800

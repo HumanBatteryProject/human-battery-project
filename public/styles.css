@@ -1,4 +1,6 @@
-@font-face{font-family:'Michroma';src:url('/fonts/michroma.woff2') format('woff2');font-weight:400;font-display:swap}
+/* The previous display face was retired from this project completely on
+   2026-12-28, @font-face and font file both. Archivo is the display face
+   now, and its two weights are declared below. */
 /* Spectral is the reading face, per section 4 of the brand style. Newsreader
    is retired and its file is gone, so the @font-face that named it pointed at
    nothing and the site silently fell back to Georgia. */
@@ -111,7 +113,7 @@
 
   --rule:rgba(168,160,150,.16);
   --rule-2:rgba(168,160,150,.30);
-  --display:'Michroma',ui-sans-serif,system-ui,sans-serif;
+  --display:'Archivo',ui-sans-serif,system-ui,sans-serif;
   --body:'Spectral',Georgia,'Times New Roman',serif;
   --measure:64ch;
 }
@@ -135,13 +137,21 @@ body{
   --fs-h3:calc(var(--fs-base)*1.05);
 
   /* THE DISPLAY FACE GETS ITS OWN THREE SIZES, and only three.
-     Michroma is a wide geometric face: set at the same pixel size as
-     Spectral it reads distinctly larger, so it is stepped down rather than
-     matched. Before this there were four different sizes doing the job of
-     "small Michroma label" (--fs-2xs, --fs-xs, --fs-sm and a hard 12px) and
-     seven different letter-spacings across the same handful of components. */
-  --fs-display-sub:calc(var(--fs-base)*.82);   /* Michroma subheads   */
-  --fs-label:calc(var(--fs-base)*.62);         /* Michroma micro labels and buttons */
+     Before this there were four different sizes doing the job of "small
+     display label" (--fs-2xs, --fs-xs, --fs-sm and a hard 12px) and seven
+     different letter-spacings across the same handful of components.
+
+     THESE TWO RATIOS WERE CUT FOR THE OLD DISPLAY FACE AND HAVE NOT BEEN
+     RECUT. That face was a wide geometric one that read distinctly larger
+     than Spectral at the same pixel size, so the display sizes were stepped
+     DOWN to .82 and .62 to compensate. Archivo replaced it on 2026-12-28 and
+     is a normal-width grotesque, so that compensation now overcorrects and
+     the labels will read a little small. Left as they are on purpose: the
+     6C work is the mark, and recutting the type scale is a separate decision
+     with its own reading-level and contrast checks. Logged here so the next
+     person finds the reason rather than the symptom. */
+  --fs-display-sub:calc(var(--fs-base)*.82);   /* display subheads   */
+  --fs-label:calc(var(--fs-base)*.62);         /* display micro labels and buttons */
   /* Leading, by role, so paragraphs at the same size read the same.
      Before this there were five values in play for body-size text: 1.55,
      1.6, 1.65, 1.7 and the page default, which is why two paragraphs of the
@@ -150,7 +160,7 @@ body{
   --lh-card:1.6;     /* base-size text inside a card or a dense list    */
   --lh-small:1.55;   /* --fs-sm secondary text                          */
   --lh-lede:1.55;   /* --fs-lg opening lines                          */
-  --lh-label:1.5;    /* Michroma micro labels, same on both doors          */    /* --fs-lg opening lines                           */
+  --lh-label:1.5;    /* display micro labels, same on both doors           */    /* --fs-lg opening lines                           */
   --ls-display:.02em;                          /* headings and subheads */
   --ls-label:.09em;                            /* uppercase micro labels */
   margin:0;background:var(--carbon);color:var(--ice);
@@ -184,11 +194,12 @@ strong{font-weight:600;color:#fff}
 /* ---------- header ---------- */
 .top{position:sticky;top:0;z-index:20;background:var(--surface-field);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule-line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
-/* A1 revised: 44px tall at 3.0:1 renders 132px wide, which clears the 120px
-   gradient floor. It was 38px, so 114px, and under the floor at every
-   viewport, which is why the header was on the flat asset. It is not any
-   more, so the header goes back to the gradient wordmark. */
-.top img{width:auto;height:44px;display:block;margin-block:16px}
+/* Sized by WIDTH, not height, because the 140px rule in mark-spec.json is a
+   width. The 6C wordmark is 937.70 x 133, so 7.05:1: the old height:44px would
+   render it 310px wide. The clamp floor is 150px so the rendered width never
+   crosses 140 and never needs the -small- file, and it clears the 110px
+   wordmark minimum at every viewport. 168px wide is 24px tall. */
+.top img{width:clamp(150px,17vw,180px);height:auto;display:block;margin-block:14px}
 .top a.brand{border:0}
 .btn{
   display:inline-block;font-family:var(--display);font-size:var(--fs-label);letter-spacing:var(--ls-label);
@@ -336,41 +347,14 @@ body.home .landing-col{width:100%}
    That is the same check that caught me last time, when I deleted them while
    science.html was still using them and every suite stayed green.
 
-   The drawing itself is NOT gone: /assets/mark-atom.svg and
-   /assets/mark-atom-small.svg remain as the source for the favicons. */
+   The drawing is retired too, as of 2026-12-28: the favicons come from
+   public/brand/icon-copper.svg and icon-small-copper.svg now. */
 
-/* ---- the mark, alive: the spheres too ----
-   Every one of the four struts in this artwork bolts one sphere to another,
-   so the armature is ONE rigid frame: teal to blue, blue to silver, silver to
-   green, green to teal. Four independent orbits would pull the struts off
-   their spheres, so the frame turns as a unit and each sphere reads its depth
-   from that single turn.
-
-   Teal and green sit on the axis itself (x=570 against an axis at 575), the
-   one place a rotation about a vertical axis cannot move. They are the poles,
-   so they get their own sway and breath on 16s and 25s, which share no factor
-   with the 21s turn.
-
-   The struts scale about the axis; the spheres translate, because translate
-   does not mirror the specular highlight the way scaleX would.
-
-   Only transform and opacity are animated, so no frame costs layout or paint. */
-.mk-struts{transform-box:view-box;transform-origin:575px 480px;
-  animation:mk-turn 21s linear infinite}
-.mk-ball{transform-box:view-box}
-.mk-blue{transform-origin:428px 505px;animation:mk-blue 21s linear infinite}
-.mk-silver{transform-origin:738px 478px;animation:mk-silver 21s linear infinite}
-.mk-teal{transform-origin:570px 302px;animation:mk-teal 16s ease-in-out infinite}
-.mk-green{transform-origin:570px 660px;animation:mk-green 25s ease-in-out infinite}
-@keyframes mk-turn{0%{transform:scaleX(1)}8.333%{transform:scaleX(0.866)}16.667%{transform:scaleX(0.5)}25%{transform:scaleX(0.08)}33.333%{transform:scaleX(-0.5)}41.667%{transform:scaleX(-0.866)}50%{transform:scaleX(-1)}58.333%{transform:scaleX(-0.866)}66.667%{transform:scaleX(-0.5)}75%{transform:scaleX(-0.08)}83.333%{transform:scaleX(0.5)}91.667%{transform:scaleX(0.866)}100%{transform:scaleX(1)}}
-@keyframes mk-blue{0%{transform:translateX(0px) scale(1);opacity:0.86}8.333%{transform:translateX(20px) scale(0.955);opacity:0.79}16.667%{transform:translateX(73px) scale(0.922);opacity:0.74}25%{transform:translateX(147px) scale(0.91);opacity:0.72}33.333%{transform:translateX(220px) scale(0.922);opacity:0.74}41.667%{transform:translateX(274px) scale(0.955);opacity:0.79}50%{transform:translateX(294px) scale(1);opacity:0.86}58.333%{transform:translateX(274px) scale(1.045);opacity:0.93}66.667%{transform:translateX(221px) scale(1.078);opacity:0.98}75%{transform:translateX(147px) scale(1.09);opacity:1}83.333%{transform:translateX(73px) scale(1.078);opacity:0.98}91.667%{transform:translateX(20px) scale(1.045);opacity:0.93}100%{transform:translateX(0px) scale(1);opacity:0.86}}
-@keyframes mk-silver{0%{transform:translateX(0px) scale(1);opacity:0.86}8.333%{transform:translateX(-22px) scale(1.045);opacity:0.93}16.667%{transform:translateX(-81px) scale(1.078);opacity:0.98}25%{transform:translateX(-163px) scale(1.09);opacity:1}33.333%{transform:translateX(-244px) scale(1.078);opacity:0.98}41.667%{transform:translateX(-304px) scale(1.045);opacity:0.93}50%{transform:translateX(-326px) scale(1);opacity:0.86}58.333%{transform:translateX(-304px) scale(0.955);opacity:0.79}66.667%{transform:translateX(-245px) scale(0.922);opacity:0.74}75%{transform:translateX(-163px) scale(0.91);opacity:0.72}83.333%{transform:translateX(-81px) scale(0.922);opacity:0.74}91.667%{transform:translateX(-22px) scale(0.955);opacity:0.79}100%{transform:translateX(0px) scale(1);opacity:0.86}}
-@keyframes mk-teal{0%{transform:translateX(0px) scale(1.07);opacity:1}8.333%{transform:translateX(5px) scale(1.061);opacity:0.99}16.667%{transform:translateX(9px) scale(1.035);opacity:0.95}25%{transform:translateX(10px) scale(1);opacity:0.89}33.333%{transform:translateX(9px) scale(0.965);opacity:0.84}41.667%{transform:translateX(5px) scale(0.939);opacity:0.79}50%{transform:translateX(0px) scale(0.93);opacity:0.78}58.333%{transform:translateX(-5px) scale(0.939);opacity:0.79}66.667%{transform:translateX(-9px) scale(0.965);opacity:0.83}75%{transform:translateX(-10px) scale(1);opacity:0.89}83.333%{transform:translateX(-9px) scale(1.035);opacity:0.95}91.667%{transform:translateX(-5px) scale(1.061);opacity:0.99}100%{transform:translateX(0px) scale(1.07);opacity:1}}
-@keyframes mk-green{0%{transform:translateX(0px) scale(1.07);opacity:1}8.333%{transform:translateX(-5px) scale(1.061);opacity:0.99}16.667%{transform:translateX(-9px) scale(1.035);opacity:0.95}25%{transform:translateX(-10px) scale(1);opacity:0.89}33.333%{transform:translateX(-9px) scale(0.965);opacity:0.84}41.667%{transform:translateX(-5px) scale(0.939);opacity:0.79}50%{transform:translateX(0px) scale(0.93);opacity:0.78}58.333%{transform:translateX(5px) scale(0.939);opacity:0.79}66.667%{transform:translateX(9px) scale(0.965);opacity:0.83}75%{transform:translateX(10px) scale(1);opacity:0.89}83.333%{transform:translateX(9px) scale(1.035);opacity:0.95}91.667%{transform:translateX(5px) scale(1.061);opacity:0.99}100%{transform:translateX(0px) scale(1.07);opacity:1}}
-/* Reduced motion: the still mark, at rest, not a paused frame. */
-@media(prefers-reduced-motion:reduce){
-  .mk-struts,.mk-ball{animation:none;transform:none;opacity:1}
-}
+/* ---- the atom's animation is gone with the atom ----
+   Removed 2026-12-28 with the move to 6C. .mk-struts, .mk-ball, .mk-blue,
+   .mk-silver, .mk-teal and .mk-green drove the retired four-sphere mark and
+   nothing emits them any more: the artwork moved to public/brand/_retired/.
+   The five @keyframes went with them. The 6C mark has no moving parts. */
 
 
 
@@ -510,8 +494,8 @@ footer p{max-width:var(--measure);margin:0}
 .sym{display:grid;gap:.25rem .9rem;padding:.85rem 0;border-bottom:1px solid var(--rule);align-items:baseline}
 @media(min-width:640px){.sym{grid-template-columns:1fr auto;gap:.9rem 2rem}}
 .sym b{font-weight:600;color:#fff;font-size:var(--fs-base);line-height:1.4}
-/* Was --fs-sm: the single worst offender. Michroma at .88 of the base read
-   LARGER than the Newsreader complaint it labels. */
+/* Was --fs-sm: the single worst offender. The old display face at .88 of the
+   base read LARGER than the body-copy complaint it labels. */
 .sym span{font-family:var(--display);font-size:var(--fs-label);letter-spacing:var(--ls-label);text-transform:uppercase;white-space:nowrap}
 .sym span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:.6rem;vertical-align:-.02em;background:currentColor}
 .sym[data-sys="charge"] span{color:var(--copper-light)}
@@ -1104,7 +1088,7 @@ section[id]{scroll-margin-top:5.5rem}
    page bottom padding equal to the bar, rather than by letting it float over
    the last thing on the page. Hidden on the apply section itself, because a
    button that scrolls you to the form you are already looking at is noise. */
-/* Every Michroma micro label reads the same on both doors. */
+/* Every display micro label reads the same on both doors. */
 .dash-label,.dash-sub,.price-kicker,.flow-when,.apply-what,.compare-when,.cite-head{line-height:var(--lh-label)}
 
 .stickycta{display:none}
@@ -1130,12 +1114,10 @@ section[id]{scroll-margin-top:5.5rem}
    0.3619 of the height. The logo file is never edited to add it. */
 .mk{position:relative;display:inline-block;line-height:0}
 .mk>img{width:100%;display:block}
-.mk>.tm{position:absolute;left:96.22%;top:36.19%;line-height:1;white-space:nowrap;
-  font-family:var(--font-body,Archivo,Helvetica,Arial,sans-serif);
-  font-size:max(7px,.055em);color:var(--copper-light,#D9A87A)}
-/* On ivory the symbol takes the ink copper, which is the only copper that passes
-   as small text on that ground. */
-.mk.on-ivory>.tm{color:var(--copper-ink,#5E3823)}
+/* NO SYMBOL. The 6C mark carries no trademark glyph beside it: the one place
+   a trademark appears is drawn into lockup-dark-tm.svg, used on the home page
+   hero and nowhere else. The .tm span and its two rules were deleted on
+   2026-12-28 along with every span that emitted them. */
 
 /* THE MARK TAKES NO EFFECTS. No filter, no shadow, no blend, no mask, anywhere.
    It is shown as the file is. scripts/check_logo.py fails the commit if one
@@ -1145,30 +1127,19 @@ section[id]{scroll-margin-top:5.5rem}
 }
 
 /* ---- the loading screen ----
-   The mark turns about its vertical axis like a coin while the page loads, and
-   stops face-on. TWO COPIES BACK TO BACK, the back one pre-rotated 180deg with
-   backface-visibility hidden, so the mark reads correctly from both sides and
-   is never seen mirrored. One copy alone would show the reverse as a mirror
-   image for half of every turn. */
+   The mark FADES UP over 240ms and holds. It does not turn. A wordmark that
+   spins reads as a page that failed, and the turn was the last moving part
+   the mark had. Gone with it: the 3D context, the two back-to-back faces,
+   backface-visibility, and the @keyframes loader-turn that drove it. */
 #loader{position:fixed;inset:0;z-index:9999;background:var(--surface-field,#0E1424);
   display:flex;align-items:center;justify-content:center;padding:0 16px;
   transition:opacity .45s ease}
 #loader[hidden]{display:none}
 #loader.done{opacity:0}
-.loader-mark{width:min(620px,86vw);perspective:1400px}
-.loader-spin{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
-  animation:loader-turn 3s linear infinite}
-.loader-spin.settled{animation:none;transform:rotateY(0deg)}
-/* The front face carries an explicit rotateY(0). WebKit decides which side of a
-   backface-hidden element is showing from that element's OWN transform, and a
-   face with none can be culled along with its twin while the parent turns. */
-.loader-face{position:relative;display:block;transform:rotateY(0deg);
-  backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.loader-face.back{position:absolute;inset:0;transform:rotateY(180deg)}
-.loader-face img{width:100%;display:block}
-/* Its own name. mk-turn already belonged to the retired atom's struts above, and
-   two @keyframes with one name means the second silently replaces the first. */
-@keyframes loader-turn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.loader-mark{width:min(620px,86vw)}
+.loader-mark img{width:100%;height:auto;display:block;
+  animation:loader-fade 240ms ease-out both}
+@keyframes loader-fade{from{opacity:0}to{opacity:1}}
 
 /* The page underneath is covered by the loader, which is opaque and fixed, and
    it is NOT faded in on its own. Until 2026-10-02 .page-reveal went from opacity
@@ -1189,8 +1160,11 @@ body.loading{overflow:hidden}
 #loader{animation:loader-failsafe 1ms linear 4.5s forwards}
 @keyframes loader-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 
-/* A visitor who asked for less motion gets no rotation at all, only the fade. */
+/* A visitor who asked for less motion gets the mark already up, not faded in.
+   opacity is set explicitly here and not left to the cascade: the global
+   *{animation:none!important} rule kills loader-fade, and a fade that starts
+   at 0 and never runs is an invisible mark. */
 @media (prefers-reduced-motion:reduce){
-  .loader-spin{animation:none;transform:none}
+  .loader-mark img{animation:none;opacity:1}
   #loader{transition:opacity .3s ease}
 }
