@@ -44,7 +44,12 @@ This line read "six" until 2026-10-19 while `agent_runs` carried nine. The plann
 - Supabase on the Pro plan holds all data, with pgvector for the knowledge corpus and database webhooks for event-driven agents. The portal talks to it directly from the browser with the publishable key. Migrations are applied with `psql` and `SUPABASE_DB_URL` from `.dev.vars`.
 - Supabase uses the new key types: `sb_publishable_` in the browser, `sb_secret_` server-side as `SUPABASE_SERVICE_KEY`. The legacy JWT anon and service_role keys are retired. Never reintroduce them.
 - Anthropic API for every agent, from server-side code only: `claude-sonnet-5` for anything written per client, `claude-opus-5` for the weekly trend agent. Voyage AI for embeddings. Stripe for payments. Resend for email.
-- Fonts self-hosted in `public/fonts/`: Michroma for display, Newsreader for body.
+- Fonts self-hosted in `public/fonts/`: Archivo for display, Spectral for body and
+  long reading. The site AND the portal self-host; nothing loads a font from a third
+  party. Until 2026-12-28 the twenty portal pages pulled theirs from Google Fonts,
+  which contradicted this line and sent every logged-in page load to a third party.
+  Both earlier faces are gone from the repository; the superseded mark rules below
+  name them.
 - PDFs: Python 3.12 and weasyprint 70 from Homebrew, in a venv outside the repo. Generators in `program-docs/` resolve paths from their own location.
 - Use the TypeSafe skill when working on this project. It is installed as the `typesafe-ai` plugin skill; invoke it by that name.
 
@@ -297,10 +302,76 @@ Every agent that produces text a client will read:
 - The Omega-3 Index is required at day 0 and day 90 for every tier.
 - Day 90 panels can serve as the next cycle's day 0 if within 30 days.
 - Intensity scaling has hard caps: sauna 30 minutes per round, one extended fast per week, and the Heat and cold pillar's two ceilings below.
-- **The mark always carries a trademark symbol.** Ruled 2026-09-27. Every place the logo appears, in any document, PDF or page, a ™ sits beside it at the upper right of the wordmark, against the end of HUMAN BATTERY. The first time "The Human Battery Project" appears as TEXT in a document it carries one too. The symbol is a **separate element**: the logo files are never edited, recoloured, outlined, stretched or given a glow to produce it. Use `mark()`, `cap_mm()`, `tm_mm()` and `PROGRAM_NAME_TM` from `program-docs/design.py` rather than positioning one by hand. The placement fractions were measured off the asset's alpha channel and are recorded in `brand/DAWN-NOTES.md`.
-- **The clean mark.** Ruled 2026-10-02. The two specular flares on the H and the second T were removed from all three wordmark assets; the flares on the rules beside PROJECT stay. `scripts/check_logo.py` runs in the commit gate and the deploy: it pins the three files by sha256, forbids any retired copy anywhere in the tree, forbids any filter, shadow, blend mode or mask on the mark, and requires the trademark beside every wordmark image in `public/`. The `<img>` srcs carry `?v=2` because `/assets/*` is cached for seven days; a rebuilt mark needs a new `?v=` and a new pin, on purpose. The only motion the mark ever has is the load-time turn on the home page; once loaded it is still. The PDFs embed the mark as an image, so a mark change does not change their text and `publish_docs.py` cannot see it: `--publish --force` republishes them.
-- **Which wordmark, and which trademark colour.** `wordmark.png` is metallic and is for dark grounds only, with the ™ in copper-light `#D9A87A`. `wordmark-flat-ink.png` is copper-ink `#5E3823` and is for ivory document pages, with the ™ in the same. `wordmark-flat-copper.png` is copper-brand `#B4794F`. `design.TM_FOR` maps each asset to its symbol colour, so a document cannot put the metallic lockup on ivory by accident.
-- **Clear space is the cap height of HUMAN, on all four sides.** This supersedes the printed brand guide, which says the diameter of the top sphere. The guide is out of date on that point. There is still no reduction asset, so the guide's "below 64px switch to the reduction" rule cannot be met by a small placement of the full wordmark, and that is a known open item rather than a licence to ignore it.
+- **The mark is direction 6C, weight contrast, and it is the files in
+  `public/brand/`.** Ruled 2026-12-28. HUMAN in Archivo 300 beside BATTERY in
+  Archivo 700, with THE above and PROJECT below in copper, letter-spaced and
+  centred. No symbol, no gradient, no metallic anything. `mark-spec.json` in
+  that folder carries the exact ratios, the five colours and the minimum sizes,
+  and it is the source: read it before placing the mark anywhere.
+
+- **Never rebuild the mark from live text.** The SVGs are OUTLINES, so they
+  need no font installed and they render identically everywhere. Setting the
+  words in Archivo and tracking them by eye produces something that looks close
+  and is not the mark. `scripts/check_logo.py` pins all nineteen SVGs by
+  sha256; `scripts/check_brand.py` check 7 looks for the wordmark re-set as
+  live type.
+
+- **Two shapes, two jobs, and the ground picks the cut.** The WORDMARK is
+  HUMAN BATTERY alone, 937.70 x 133. The LOCKUP adds THE and PROJECT,
+  937.70 x 251.31. Headers and footers take the wordmark; covers, heroes and
+  title pages take the lockup. A `-dark` file is ivory ink for dark grounds, a
+  `-light` file is copper ink for light grounds. The whole site and the whole
+  portal sit on the indigo field, so both are `-dark` throughout.
+
+- **Below 140px wide, use the `-small-` files.** From `mark-spec.json`: under
+  140px for the wordmark, or 24px for the icon, HUMAN steps from weight 300 to
+  400, because the 300 breaks up at small sizes. The `-small-` files are a
+  different drawing, not the same one scaled. The minimums are a separate and
+  harder rule: 180px for the full lockup, 110px for the wordmark, 16px for the
+  icon. Below the wordmark minimum use the monogram rather than shrinking it.
+  `design.wordmark_for()` picks the cut and RAISES below the minimum rather
+  than guessing.
+
+- **No symbol on the mark. One file carries a trademark and it is the home
+  page only.** There is no ™ element beside the mark anywhere, and nothing is
+  positioned against it. `lockup-dark-tm.svg` has the symbol drawn in and is
+  used on the home page hero and nowhere else; `check_logo.py` fails a `-tm`
+  lockup used on any other page, and fails a `<span class="tm">` existing at
+  all. The TEXT convention is unchanged and is a different thing: the first
+  time the programme name appears as prose in a document it carries one, via
+  `PROGRAM_NAME_TM`.
+
+- **Clear space is 0.3 of the cap height of the main line, on all four sides**,
+  from `mark-spec.json`. In the PDFs `design.clear_space_mm()` takes the larger
+  of that and the old 64px floor, because 0.3 of cap at footer size is about
+  1.4mm, which is not clear space.
+
+- **The mark takes no effects and it does not move.** No filter, shadow, blend
+  mode or mask, ever, enforced by `check_logo.py`. The loader fades the mark up
+  over 240ms and holds; it does not turn. A wordmark that spins reads as a page
+  that failed.
+
+- **Cache.** `/brand/*` is cached for seven days and the `<img>` srcs carry
+  `?v=3`. A rebuilt mark needs a new `?v=` and a new sha256 pin, on purpose.
+  The PDFs embed the mark as an image, so a mark change does not change their
+  text and `publish_docs.py` cannot see it: `--publish --force` republishes.
+
+- **The rasters are generated, never drawn.** `scripts/build_brand_rasters.py`
+  renders every PNG from the SVGs: the apple-touch-icon, the 16 and 32px
+  favicon fallbacks, the share card, the email wordmark and the print cuts the
+  PDFs use. A second drawing is a thing that drifts. Re-run it after any change
+  to the SVGs.
+
+<!-- BRAND-SUPERSEDED BEGIN 2026-12-28
+     The four rules below governed the September mark and are kept, not
+     deleted, as rule 8a requires. Every one of them is now false: the mark
+     they describe is in public/brand/_retired/ and the assets they name do
+     not exist. Read them as history.
+     - **The mark always carries a trademark symbol.** Ruled 2026-09-27. Every place the logo appears, in any document, PDF or page, a ™ sits beside it at the upper right of the wordmark, against the end of HUMAN BATTERY. The first time "The Human Battery Project" appears as TEXT in a document it carries one too. The symbol is a **separate element**: the logo files are never edited, recoloured, outlined, stretched or given a glow to produce it. Use `mark()`, `cap_mm()`, `tm_mm()` and `PROGRAM_NAME_TM` from `program-docs/design.py` rather than positioning one by hand. The placement fractions were measured off the asset's alpha channel and are recorded in `brand/DAWN-NOTES.md`.
+     - **The clean mark.** Ruled 2026-10-02. The two specular flares on the H and the second T were removed from all three wordmark assets; the flares on the rules beside PROJECT stay. `scripts/check_logo.py` runs in the commit gate and the deploy: it pins the three files by sha256, forbids any retired copy anywhere in the tree, forbids any filter, shadow, blend mode or mask on the mark, and requires the trademark beside every wordmark image in `public/`. The `<img>` srcs carry `?v=2` because `/assets/*` is cached for seven days; a rebuilt mark needs a new `?v=` and a new pin, on purpose. The only motion the mark ever has is the load-time turn on the home page; once loaded it is still. The PDFs embed the mark as an image, so a mark change does not change their text and `publish_docs.py` cannot see it: `--publish --force` republishes them.
+     - **Which wordmark, and which trademark colour.** `wordmark.png` is metallic and is for dark grounds only, with the ™ in copper-light `#D9A87A`. `wordmark-flat-ink.png` is copper-ink `#5E3823` and is for ivory document pages, with the ™ in the same. `wordmark-flat-copper.png` is copper-brand `#B4794F`. `design.TM_FOR` maps each asset to its symbol colour, so a document cannot put the metallic lockup on ivory by accident.
+     - **Clear space is the cap height of HUMAN, on all four sides.** This supersedes the printed brand guide, which says the diameter of the top sphere. The guide is out of date on that point. There is still no reduction asset, so the guide's "below 64px switch to the reduction" rule cannot be met by a small placement of the full wordmark, and that is a known open item rather than a licence to ignore it.
+     BRAND-SUPERSEDED END -->
 - **The Heat and cold hard ceilings.** No single cold plunge over 5 minutes, and no water colder than 7°C (45°F). These bind at every tier and after the Pro 20 percent per cycle increase, which is the case the ruling names. They live in three places on purpose: `protocol_parameters` bounds, `HARD_CAPS`/`HARD_FLOORS` in `functions/api/_intensity.js`, and `functions/api/_heatcold.js`. The multiplier never scales a temperature at all: multiplying a cold water temperature makes it warmer, so intensity ran backwards on the one parameter with a safety floor.
 - Cold is never within 6 hours after strength training. Sauna finishes 1 to 2 hours before bed. No alcohol before or during sauna, mineral water after. Enforced in `functions/api/_heatcold.js`, not only stated in the deliverables.
 - Prices, the return price, the first wave date, the Zoom link and schedule, and the coach's daily limit live in `program_settings`, never in code.
@@ -338,7 +409,7 @@ at files that are not its own.
 | `corpus/` | `canon-engineer` only |
 | `functions/api/checkout.js`, `stripe-webhook.js` | Nobody while payments are parked |
 | `public/privacy.html`, `terms.html`, `disclaimer.html`, `consumer-health-data.html` | Nobody |
-| `public/assets/wordmark*`, `mark-*` | Nobody |
+| `public/brand/*` | Nobody. The mark is files, and files are not edited |
 | a migration already on disk | Nobody. Write a new number |
 | `.dev.vars` | Nobody |
 
@@ -386,7 +457,7 @@ public/              served to the browser
   index.html         the front door, plain-language version, ~grade 3, served at /
   science.html       the longer version, served at /science
   _redirects         /simple and /simple.html 301 to /, permanently
-  fonts/             Michroma, Newsreader
+  fonts/             Archivo, Spectral
   portal/            client portal, its own README; admin/ for staff screens
 functions/api/       server-side: waitlist, checkout, webhooks, onboard, coach, analyze, complete
 workers/             scheduled agents with cron triggers: morning-brief, trend

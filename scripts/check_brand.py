@@ -6,7 +6,7 @@
 
 Written 2026-12-28 for the move to direction 6C, the weight-contrast mark.
 Rendered-PDF enforcement did NOT move here: it is still section 8 of
-docs/brand/HBP-Brand-Style-v3-Dawn.md and it now lives in
+docs/brand/HBP-Brand-Style-v4-6C.md and it now lives in
 scripts/check_brand_pdfs.py, unchanged. This file never opens a PDF.
 
 WHAT THIS CHECKS, and nothing beyond it. Eight checks, each reporting every hit
@@ -33,11 +33,16 @@ as `path:line`, never a count:
                    apple-touch-icon, og:image, twitter:image, and web-manifest
                    icon entries. Reported separately from check 3 because a
                    loader is a broken page and a mention is only stale prose.
-  6. logo-motion   any CSS `animation` declaration on a selector this script
-                   classifies as a mark selector, and the @keyframes it names
-                   when that keyframes body contains a rotate, rotateY or
-                   negative scaleX. Both lines are reported, because the fix is
-                   usually at the keyframes and the evidence is at the selector.
+  6. logo-motion   a CSS `animation` on a mark selector whose @keyframes MOVES
+                   the mark: any transform at all, which covers rotate, scale,
+                   translate and skew. A keyframes that animates only opacity
+                   is NOT a hit, because the rule is that the mark does not
+                   move and a fade is not movement: the home page loader fades
+                   the mark up over 240ms by design. An animation naming a
+                   keyframes this file cannot find is reported too, because an
+                   unresolvable name is not something to assume is harmless.
+                   Both directions are proved in --seed: a turn fires, a fade
+                   does not.
   7. hand-set-type a line that sets HUMAN and BATTERY, or the THE/PROJECT
                    eyebrow, as LIVE TEXT alongside a display font-family or a
                    letter-spacing. This one is a heuristic and is labelled as
@@ -68,8 +73,12 @@ TWO EXCLUSIONS, both of which would otherwise be a lie by omission:
 
   This file excludes ITSELF. It necessarily contains every pattern it searches
   for, so scanning itself would report a permanent hit in every category. The
-  exclusion is by exact path, it is counted in the population line, and it is
-  the reason the population line says "1 excluded".
+  exclusion is by exact path and it is counted in the population line.
+
+  It excludes public/terms.html, which is PARKED: the protected-paths table
+  makes it Micah's alone, so the rebrand could not touch it and it still
+  carries the September markup. It is named on every run, clean or not, so the
+  park stays visible instead of becoming a silent permanent hole.
 
   A line between `BRAND-SUPERSEDED BEGIN <ISO date>` and `BRAND-SUPERSEDED END`
   is history and is skipped. Rule 8a of CLAUDE.md requires a superseded brand
@@ -92,13 +101,22 @@ SEED = '--seed' in sys.argv
 
 SELF = os.path.join('scripts', 'check_brand.py')
 
+# PARKED, and NAMED in the output on every run rather than skipped quietly.
+# public/terms.html is in the protected-paths table as Micah's alone, so the
+# 6C migration was not allowed to touch it and its September markup is still
+# in place. Six hits live there. Without this the sweep could never reach zero
+# for a reason nobody is permitted to fix, and a check that can never pass is
+# a check that gets ignored. The count and the filename print on every clean
+# run, so this cannot quietly become permanent.
+PARKED = {os.path.join('public', 'terms.html')}
+
 # Directories that are not ours to sweep, plus build output and the venv.
 SKIP_DIRS = {'.git', 'node_modules', '.venv-docs', '.wrangler', '__pycache__'}
 
 # The retired assets, enumerated from the filesystem and from the documents that
 # name them, not from a guess list. public/assets held nine image files on
 # 2026-12-28 and every one of them belonged to the September identity; the three
-# hbp-* names and lockup-dark are named in docs/brand/HBP-Brand-Style-v3-Dawn.md
+# hbp-* names and the cover asset are named in the superseded v3 brand style
 # and in the old check_brand as files the generators referenced.
 RETIRED_ASSETS = [
     'wordmark.png',
@@ -152,7 +170,10 @@ GRADIENT_EL = re.compile(r'<(linearGradient|radialGradient)\b')
 
 ANIMATION_DECL = re.compile(r'(?<![-\w])animation(?:-name)?\s*:\s*([^;}]+)')
 KEYFRAMES_OPEN = re.compile(r'@(?:-webkit-)?keyframes\s+([A-Za-z0-9_-]+)')
-TURNS = re.compile(r'rotate[XYZ]?\s*\(|scaleX\s*\(\s*-|rotate3d\s*\(')
+# Any transform is movement. The first version listed rotate and negative
+# scaleX, which is the shape of the turn that was there rather than the
+# rule, and would have passed a mark that slid or pulsed.
+MOVES = re.compile(r'\btransform\s*:|\btranslate|\brotate|\bscale|\bskew|\bmatrix')
 
 LOADER_RE = re.compile(
     r'(<img[^>]+src\s*=|url\s*\(|rel\s*=\s*["\']?(?:apple-touch-)?icon|'
@@ -194,7 +215,7 @@ def walk():
         for name in sorted(filenames):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, ROOT)
-            if rel == SELF:
+            if rel == SELF or rel in PARKED:
                 excluded.append(rel)
             elif is_text(full):
                 files.append(rel)
@@ -338,11 +359,19 @@ def motion(rel, lines):
     # Which @keyframes actually rotate. A keyframes body is any line whose
     # enclosing stack carries the at-rule prelude.
     turning = set()
+    # Classify every @keyframes in the file: does its body transform anything,
+    # or does it only change opacity? Movement is the thing banned; a fade is
+    # explicitly wanted.
+    moving, known = set(), set()
     for n, line in lines:
         for prel in stacks.get(n, []):
             m = KEYFRAMES_OPEN.search(prel)
-            if m and TURNS.search(line):
-                turning.add(m.group(1))
+            if not m:
+                continue
+            known.add(m.group(1))
+            if MOVES.search(line):
+                moving.add(m.group(1))
+    turning = moving
 
     for n, line in lines:
         for m in ANIMATION_DECL.finditer(line):
@@ -358,12 +387,20 @@ def motion(rel, lines):
                 found.append((
                     'logo-motion', rel, n,
                     f'selector {sel.strip()[:60]!r} runs @keyframes '
-                    f'{", ".join(named)}, which turns the mark: {value[:80]}'))
-            elif 'none' not in value:
+                    f'{", ".join(named)}, which MOVES the mark: {value[:80]}'))
+                continue
+            if 'none' in value:
+                continue
+            # Named a keyframes defined in this file that only touches opacity:
+            # a fade, which is allowed. Anything else is unresolvable from here
+            # and is reported rather than assumed harmless.
+            if not any(re.search(r'\b' + re.escape(k) + r'\b', value)
+                       for k in known):
                 found.append((
                     'logo-motion', rel, n,
-                    f'animation on mark selector {sel.strip()[:60]!r}: '
-                    f'{value[:80]}'))
+                    f'animation on mark selector {sel.strip()[:60]!r} names a '
+                    f'keyframes not defined in this file, so what it does to '
+                    f'the mark cannot be checked here: {value[:80]}'))
     return found
 
 
@@ -500,6 +537,37 @@ def seed():
             if kind not in kinds:
                 failed.append(kind)
     ROOT = real
+
+    # NEGATIVE CANARIES. Each of these must produce NO hit of the named kind.
+    # A check is only half proved by making it fire; the other half is proving
+    # it stays quiet on the thing it is supposed to allow. The fade exemption
+    # in check 6 is exactly the kind of relaxation that silently widens.
+    negatives = {
+        'logo-motion': ('n.css',
+                        '@keyframes loader-fade{from{opacity:0}to{opacity:1}}\n'
+                        '.loader-mark img{width:100%;\n'
+                        '  animation:loader-fade 240ms ease-out both}'),
+        'c2pa': ('notes/provenance.md',
+                 'The transfer appended an xmlns:c2pa manifest to every SVG.'),
+        'michroma': ('ok.css', "body{font-family:'Archivo',sans-serif}"),
+    }
+    print()
+    for kind, (name, body) in negatives.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            ROOT = tmp
+            dest = os.path.join(tmp, name)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            open(dest, 'w', encoding='utf-8').write(body)
+            found, _ = run([name])
+            hits = [f for f in found if f[0] == kind]
+            ok = not hits
+            print(f'  no-{kind:15} {"quiet, correct" if ok else "FIRED, wrong"}')
+            for k, p_, n_, msg in hits:
+                print(f'      {k}: {p_}:{n_}  {msg}')
+            if not ok:
+                failed.append(f'no-{kind}')
+        ROOT = real
+
     if failed:
         print(f'\n  SEED FAILED: these checks matched nothing and are dead: '
               f'{", ".join(failed)}', file=sys.stderr)
@@ -518,7 +586,10 @@ def main():
     total = len(files) + len(binary) + len(excluded)
     print(f'  population: {total} files walked, {len(files)} read as text, '
           f'{len(binary)} binary, {len(excluded)} excluded '
-          f'({", ".join(excluded) or "none"})')
+          f'({", ".join(sorted(excluded)) or "none"})')
+    if PARKED:
+        print(f'  PARKED and NOT swept, so this run says nothing about them: '
+              f'{", ".join(sorted(PARKED))}')
     print(f'  logo SVGs classified and checked for gradients: '
           f'{", ".join(logo_svgs) if logo_svgs else "NONE FOUND"}')
 

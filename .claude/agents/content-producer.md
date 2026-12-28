@@ -37,10 +37,10 @@ No outcome promises. No disease claims. Nothing implying medication is
 unnecessary. No supplement, ever. No brand, except a specification with one
 example carrying its tier.
 
-The mark carries its trademark in every frame it appears in, and the mark takes
-no effects: no glow, no drop shadow, no blend mode, no stretch, no recolour. If
-a frame needs the mark to sit on a light ground, that is `wordmark-flat-ink.png`
-and not the metallic one filtered.
+The mark takes no effects in any frame: no glow, no drop shadow, no blend
+mode, no stretch, no recolour. It carries no trademark symbol as of
+2026-12-28. If a frame needs the mark on a light ground, that is the `-light`
+cut from `public/brand/`, never a `-dark` one recoloured or filtered.
 
 ## Run the audit on your own output, before you report
 

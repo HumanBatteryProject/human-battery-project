@@ -1,4 +1,26 @@
-# The Human Battery Project™ Brand Style
+# The Human Battery Project™ Brand Style, version 3, Dawn
+
+> **SUPERSEDED 2026-12-28 by `docs/brand/HBP-Brand-Style-v4-6C.md`.**
+>
+> Kept, not deleted, as rule 8a of CLAUDE.md requires. Read it as history.
+>
+> **What in here is now false:** section 2 and section 10 describe the
+> September mark, which was a copper gradient wordmark with a specular
+> highlight and a trademark placed beside it as a separate element. That mark
+> is retired and its files are gone. Section 4's display face is retired.
+>
+> **What in here is still true, and lives on in v4 unchanged:** the Dawn
+> palette in section 3, the spacing in section 5, the chart rules in section 6
+> and the writing rules in section 7. v4 carries all of them forward verbatim,
+> so v4 is the one to read and this is the one to consult about what changed.
+
+<!-- BRAND-SUPERSEDED BEGIN 2026-12-28
+     Everything below this line is the version 3 document as it stood. It
+     names the retired mark and the retired display face on purpose, which is
+     why scripts/check_brand.py is told to skip it: a record of what the mark
+     WAS has to be allowed to say what it was. The marker is structural and
+     dated, and it is not a per-phrase exception.
+-->
 
 Version 3, "Dawn". Source: the Human Battery Brand design system, updated September 27, 2026 with the ™ rule. This file overrides any older colour, logo or type choice in the repo.
 
@@ -151,3 +173,6 @@ Uppercase labels carry at least 0.08em tracking. Headings use `text-wrap: balanc
 | `hbp-wordmark-copper-on-black.png` | The master file, 2172 x 724. Print and anywhere black is correct |
 | `hbp-wordmark-field.png` | The master with the black made transparent, for placing on `surface-field` indigo |
 | `hbp-wordmark-flat-copper-ink.png` | Flat fallback for ivory pages and small sizes |
+
+
+<!-- BRAND-SUPERSEDED END -->

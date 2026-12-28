@@ -10,11 +10,11 @@ to run whether or not any PDF has been built, and mixing a build dependency
 into it would have made the sweep unrunnable on exactly the days it is needed.
 Not one check moved out of this file and not one was dropped.
 
-Sections 2, 4 and 8 of docs/brand/HBP-Brand-Style-v3-Dawn.md, checked against the
+Sections 2, 4 and 8 of docs/brand/HBP-Brand-Style-v4-6C.md, checked against the
 RENDERED files rather than the source, because the failure this catches was
-invisible in source: six generators referenced lockup-dark.png, a file that does
-not exist in this repository, so every cover rendered with no logo at all and
-nothing said so for as long as anyone had been looking at them.
+invisible in source: six generators referenced a cover asset that did not exist
+in this repository, so every cover rendered with no logo at all and nothing said
+so for as long as anyone had been looking at them.
 """
 import json, os, re, subprocess, sys
 
@@ -23,7 +23,10 @@ OUT = os.path.join(ROOT, 'program-docs', 'out')
 SEED = '--seed' in sys.argv
 tok = json.load(open(os.path.join(ROOT, 'brand/tokens.json'), encoding='utf-8'))
 RETIRED_HEX = {k.upper() for k in tok['retired'] if k.startswith('#')}
-BRAND_FACES = ('Michroma', 'Spectral', 'Archivo')
+# Archivo and Spectral. The retired display face was removed from this
+# tuple on 2026-12-28 on purpose: a PDF still rendering in it is a
+# failure, and leaving it here would have called that document fine.
+BRAND_FACES = ('Spectral', 'Archivo')
 
 def images(path):
     return len(re.findall(rb'/Subtype\s*/Image', open(path, 'rb').read()))
@@ -69,7 +72,7 @@ for name in sorted(os.listdir(os.path.join(ROOT, 'program-docs'))):
         problems.append(f'{name}: uses the retired Newsreader face, the reading face is Spectral')
     # Every asset path a generator names must EXIST. This replaced a hardcoded
     # check for the string 'lockup-dark' on 2026-12-28. That guard was written
-    # when six generators referenced a lockup-dark.png that was never in the
+    # when six generators referenced a cover asset that was never in the
     # repository, and it hardcoded the one filename that had been wrong rather
     # than the rule underneath it. The 6C work legitimately references
     # lockup-dark-print.png, which does exist, and the old guard fired on it:

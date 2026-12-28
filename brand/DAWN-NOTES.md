@@ -1,4 +1,22 @@
-# Dawn: what the software does with the design system
+# Dawn notes
+
+> **SUPERSEDED 2026-12-28 by direction 6C.**
+>
+> Kept, not deleted, as rule 8a of CLAUDE.md requires. Read it as history.
+>
+> Every measurement in this file was taken off the September asset's alpha
+> channel: a 2172 x 724 canvas at 3:1, carrying its own transparent margin,
+> with the trademark positioned by fractions of the image. The 6C files are
+> tight to the ink, are two shapes rather than one, and carry no symbol to
+> position, so not one of those numbers transfers.
+>
+> The current source is `public/brand/mark-spec.json`, with
+> `docs/brand/HBP-Brand-Style-v4-6C.md` as the written version.
+
+<!-- BRAND-SUPERSEDED BEGIN 2026-12-28
+     The September mark notes, as they stood. They name the retired assets on
+     purpose, which is why the sweep is told to skip the block.
+-->
 
 The design system is the source of truth and is now at version 3. Every
 figure in it was recomputed here and all of them reproduce, including the
@@ -194,3 +212,6 @@ so a rebuild picks up the clean files with no change to the generators. But
 `publish_docs.py` detects change on the TEXT of a PDF, which an image cannot
 move, so the clean mark reaches members only through `--publish --force`, which
 bumps each document one version.
+
+
+<!-- BRAND-SUPERSEDED END -->

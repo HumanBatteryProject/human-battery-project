@@ -260,14 +260,14 @@ strong{font-weight:600;color:#fff}
    The h1 text and the four-sphere atom both came out on 2026-09-24. The
    wordmark already says the name, so a text line above it said it twice, and
    at 390px that line overflowed its own column and rendered as
-   "THE HUMAN BATTERY PROJEC". The atom survives at
-   /assets/mark-atom.svg because it is the source drawing for the favicons.
+   "THE HUMAN BATTERY PROJEC". The atom drawing is retired as of 2026-12-28
+   and the favicons come from public/brand/icon-copper.svg.
 
-   SIZING, derived from the asset rather than guessed. wordmark.png is
-   2172x724, exactly 3.0:1, and carries its own transparent margin: the ink
-   spans columns 120..2088 and rows 185..488. So as fractions of the rendered
-   box the built-in clear space is 5.52% of width on the left, 3.82% on the
-   right, 25.55% of height on top and 32.46% on the bottom.
+   SIZING, from the asset rather than guessed. The hero takes the LOCKUP,
+   937.70 x 251.31, so 3.73:1, and it is cropped tight to the ink: unlike the
+   September asset it carries no transparent margin of its own, so every bit
+   of clear space here has to be real padding. mark-spec.json puts clear space
+   at 0.3 of the cap height of the main line.
 
    The rule is 64px of clear space, or the cap height of HUMAN if that is
    larger. Cap height is 15.75% of the image height, which is 5.25% of the

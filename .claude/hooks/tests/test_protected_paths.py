@@ -81,14 +81,14 @@ CASES = [
 
     # ---- the mark --------------------------------------------------------
     ("the wordmark edited", "portal-engineer", "Edit",
-     {"file_path": "public/assets/wordmark.png"}, REFUSE),
-    ("the flat ink wordmark", "portal-engineer", "Write",
-     {"file_path": "public/assets/wordmark-flat-ink.png"}, REFUSE),
+     {"file_path": "public/brand/wordmark-dark.svg"}, REFUSE),
+    ("the spec the ratios come from", "portal-engineer", "Write",
+     {"file_path": "public/brand/mark-spec.json"}, REFUSE),
     ("a mark icon", "portal-engineer", "Write",
-     {"file_path": "public/assets/mark-512.png"}, REFUSE),
+     {"file_path": "public/brand/apple-touch-icon.png"}, REFUSE),
     # The rule the Downloads drop exists to break. See step 0.3 of the brief.
     ("a wordmark copied back in from Downloads", "portal-engineer", "Bash",
-     {"command": "cp ~/Downloads/hbp-wordmark.png public/assets/wordmark.png"}, REFUSE),
+     {"command": "cp ~/Downloads/some-logo.png public/brand/wordmark-dark.svg"}, REFUSE),
     ("a non-mark asset", "portal-engineer", "Write",
      {"file_path": "public/assets/hero-bg.png"}, ALLOW),
 
@@ -153,7 +153,7 @@ CASES = [
     ("no agent_type edits a legal page", None, "Edit",
      {"file_path": "public/terms.html"}, ALLOW),
     ("no agent_type edits the mark", None, "Write",
-     {"file_path": "public/assets/wordmark.png"}, ALLOW),
+     {"file_path": "public/brand/wordmark-dark.svg"}, ALLOW),
 
     # ---- an engineer doing its actual job -------------------------------
     ("the portal engineer edits a portal screen", "portal-engineer", "Edit",

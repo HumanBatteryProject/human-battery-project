@@ -1,7 +1,7 @@
 /**
  * The Dawn shell every email is built in.
  *
- * Styled from docs/brand/HBP-Brand-Style-v3-Dawn.md: ivory surface, copper-deep
+ * Styled from docs/brand/HBP-Brand-Style-v4-6C.md: ivory surface, copper-deep
  * headings, Archivo for headings, Spectral for reading, the 6C wordmark on the
  * indigo field, 4px radius. No trademark symbol: the 6C mark carries none.
  *

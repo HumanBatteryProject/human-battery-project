@@ -6,7 +6,7 @@
 WHY THIS READS brand/tokens.json AND NOT A LIST IN THIS FILE
 ------------------------------------------------------------
 The first version of this check carried a hand-written map of 28 old hex
-values. It scored public/assets/mark-atom.svg as "Dawn" while that file held
+values. It scored the retired atom drawing as "Dawn" while that file held
 more than twenty old-palette values in its orbit, spindle and lettering
 gradients, because those particular values were not among the 28 it knew.
 

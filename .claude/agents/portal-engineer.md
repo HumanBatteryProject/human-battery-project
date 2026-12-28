@@ -28,14 +28,19 @@ introduce React, Next.js, Tailwind or a pipeline.
 **Reading level.** `index.html` at roughly grade 3, Beginner content at grade 3
 to 4, measured with textstat. Measured, not estimated.
 
-**The mark.** Every place the logo appears it carries a trademark at the upper
-right, against the end of HUMAN BATTERY, and the symbol is a SEPARATE element.
-The logo files are never edited, recoloured, outlined, stretched or given a
-glow. `wordmark.png` is metallic and for dark grounds only. `wordmark-flat-ink.png`
-is for ivory pages. Clear space is the cap height of HUMAN on all four sides,
-which supersedes the printed brand guide. The mark takes no `filter`,
-`box-shadow`, `text-shadow`, `mix-blend-mode` or `mask`, ever, and
-`scripts/check_logo.py` enforces all of it including the asset hashes.
+**The mark.** Direction 6C as of 2026-12-28, and it IS the files in
+`public/brand/`. Read `mark-spec.json` before placing it. The mark carries NO
+symbol: there is no trademark element beside it, and the one file that has a
+trademark drawn in is used on the home page hero and nowhere else. Never
+rebuild it by setting the words in Archivo; the SVGs are outlines and the
+files are never edited, recoloured, outlined or stretched. The WORDMARK is
+HUMAN BATTERY; the LOCKUP adds THE and PROJECT. Headers and footers take the
+wordmark, heroes take the lockup, and a `-dark` file goes on a dark ground.
+Below 140px wide use the `-small-` files; never set the wordmark below 110px.
+Clear space is 0.3 of the main line's cap height. The mark takes no `filter`,
+`box-shadow`, `text-shadow`, `mix-blend-mode` or `mask`, ever, and it does not
+move: the loader fades it and does not turn it. `scripts/check_logo.py`
+enforces all of it including the sha256 of all nineteen SVGs.
 
 **The CSS cache version** is bumped with `./scripts/bump_css_version.sh`, never
 by hand. A hand-edited sed has set it wrong twice, once lower than it already

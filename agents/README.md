@@ -42,7 +42,7 @@ the harness rather than by the agent's own good behaviour.
 | `functions/api/checkout.js` | Nobody while payments are parked |
 | `functions/api/stripe-webhook.js` | Nobody while payments are parked |
 | `public/privacy.html`, `terms.html`, `disclaimer.html`, `consumer-health-data.html` | Nobody |
-| `public/assets/wordmark*`, `mark-*` | Nobody |
+| `public/brand/*` | Nobody. The mark is files, and files are not edited |
 | a migration already on disk | Nobody. Write a new number |
 | `.dev.vars` | Nobody |
 

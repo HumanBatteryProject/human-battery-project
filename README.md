@@ -20,7 +20,7 @@ public/                     everything served to the browser
   privacy.html · consumer-health-data.html · terms.html · disclaimer.html
   styles.css                marketing styles
   assets/                   logo files used by the site
-  fonts/                    Michroma + Newsreader, self-hosted
+  fonts/                    Archivo + Spectral, self-hosted
   portal/                   the client portal, see portal/README.md
     config.js               ← YOU FILL THIS IN
     app.js · portal.css

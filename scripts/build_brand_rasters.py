@@ -28,8 +28,9 @@ The lockup is inlined from lockup-dark.svg at render time, which means a change
 to the mark reaches the share card by re-running this and not by anyone
 remembering to redraw it.
 
-NOT named og-card.png on purpose. That is the retired asset's name and
-scripts/check_brand.py check 3 would flag any reference to it, correctly.
+NOT named after the September share card on purpose. That basename is on the
+retired list, and scripts/check_brand.py check 3 would flag any reference to
+it, correctly.
 
 Requires rsvg-convert (Homebrew librsvg). Every SVG in public/brand/ is
 outlines, not live text, so no font needs to be installed for these to render.

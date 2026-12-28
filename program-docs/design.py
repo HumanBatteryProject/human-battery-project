@@ -363,7 +363,7 @@ PROGRAM_NAME_TM = "The Human Battery Project<span class='tmtext'>&#8482;</span>"
 # ---------------------------------------------------------------------------
 # THE BRAND STYLESHEET
 #
-# Sections 3, 4 and 5 of docs/brand/HBP-Brand-Style-v3-Dawn.md, in one place so a
+# Sections 3, 4 and 5 of docs/brand/HBP-Brand-Style-v4-6C.md, in one place so a
 # document cannot carry its own idea of the palette or the type.
 #
 # WHY THE FONTS ARE HERE. Every generator declared Spectral and Archivo and
