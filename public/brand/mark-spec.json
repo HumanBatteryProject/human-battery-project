@@ -1,0 +1,46 @@
+{
+  "direction": "6C Weight contrast",
+  "typeface": "Archivo (Google Fonts, OFL). HUMAN is weight 300, BATTERY is weight 700.",
+  "note": "All SVGs here are outlines, not live text. They need no font installed.",
+  "colors": {
+    "copper": "#B4794F",
+    "ink_on_light": "#5E3823",
+    "ivory_on_dark": "#F6F1E7",
+    "field_indigo": "#0E1424",
+    "page_ivory": "#FBF9F5"
+  },
+  "lockup_ratios_cap_height_of_main_line_is_1": {
+    "THE_and_PROJECT_size": 0.235,
+    "tracking_on_THE_and_PROJECT_em": 0.44,
+    "baseline_gap": 0.42,
+    "space_between_HUMAN_and_BATTERY": 0.21,
+    "clear_space_all_sides": 0.3
+  },
+  "small_size_rule": "Below 140px wide for the wordmark, or 24px for the icon, HUMAN steps from weight 300 to 400. The 300 weight breaks up at small sizes. Use the -small- files there.",
+  "minimum_sizes": {
+    "full_lockup_px_wide": 180,
+    "wordmark_px_wide": 110,
+    "icon_px": 16
+  },
+  "files": [
+    "favicon.svg",
+    "icon-copper.svg",
+    "icon-indigo.svg",
+    "icon-ivory.svg",
+    "icon-small-copper.svg",
+    "icon-small-indigo.svg",
+    "lockup-dark-tm.svg",
+    "lockup-dark.svg",
+    "lockup-light-tm.svg",
+    "lockup-light.svg",
+    "lockup-mono.svg",
+    "monogram-dark.svg",
+    "monogram-light.svg",
+    "monogram-mono.svg",
+    "wordmark-dark.svg",
+    "wordmark-light.svg",
+    "wordmark-mono.svg",
+    "wordmark-small-dark.svg",
+    "wordmark-small-light.svg"
+  ]
+}

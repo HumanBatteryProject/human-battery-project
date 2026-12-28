@@ -9,7 +9,7 @@ Rendered-PDF enforcement did NOT move here: it is still section 8 of
 docs/brand/HBP-Brand-Style-v3-Dawn.md and it now lives in
 scripts/check_brand_pdfs.py, unchanged. This file never opens a PDF.
 
-WHAT THIS CHECKS, and nothing beyond it. Seven checks, each reporting every hit
+WHAT THIS CHECKS, and nothing beyond it. Eight checks, each reporting every hit
 as `path:line`, never a count:
 
   1. michroma      the word Michroma, case-insensitive, word-bounded, in any
@@ -44,6 +44,18 @@ as `path:line`, never a count:
                    one in its output: it finds candidates for the wordmark
                    rebuilt in type, and a human decides. It is the only check
                    here that can report something innocent.
+  9. c2pa          any C2PA provenance trace inside public/brand/: an
+                   xmlns:c2pa declaration, a c2pa:manifest element, any
+                   c2pa-prefixed tag, or the c2pa.org namespace URL. Scoped to
+                   public/brand/ deliberately, so that this file, the stripper
+                   and any note discussing provenance are not hits. The
+                   transfer that delivered the 6C assets appended 7,774 bytes
+                   of base64 to each of the nineteen SVGs, the favicon among
+                   them, and anything dropped into that folder later arrives
+                   signed the same way. scripts/strip_c2pa.py removes it; this
+                   is what makes a missed one loud. Numbered 9 because it was
+                   added after the eight above and renumbering them would
+                   silently rename hits in an existing report.
 
 WHAT THIS DOES NOT CHECK. It does not open a PDF, so a mark that failed to
 render into a built document is scripts/check_brand_pdfs.py's job, not this
@@ -145,6 +157,8 @@ TURNS = re.compile(r'rotate[XYZ]?\s*\(|scaleX\s*\(\s*-|rotate3d\s*\(')
 LOADER_RE = re.compile(
     r'(<img[^>]+src\s*=|url\s*\(|rel\s*=\s*["\']?(?:apple-touch-)?icon|'
     r'(?:og|twitter):image|["\']src["\']\s*:)', re.I)
+
+C2PA = re.compile(r'xmlns:c2pa|c2pa:manifest|</?\s*c2pa\b|c2pa\.org', re.I)
 
 SUPERSEDE_BEGIN = re.compile(r'BRAND-SUPERSEDED\s+BEGIN\s+(\d{4}-\d{2}-\d{2})')
 SUPERSEDE_END = re.compile(r'BRAND-SUPERSEDED\s+END')
@@ -401,6 +415,12 @@ def run(files):
                                          f'names retired {asset}: '
                                          f'{line.strip()[:120]}'))
 
+            # 9. C2PA provenance, public/brand/ only.
+            if rel.startswith('public/brand/') and C2PA.search(line):
+                problems.append(('c2pa', rel, n,
+                                 f'C2PA provenance trace in a brand asset: '
+                                 f'{line.strip()[:100]}'))
+
             # 4. the retired mark's own gradient stops.
             for stop in RETIRED_STOPS:
                 if re.search(re.escape(stop), line, re.I):
@@ -454,6 +474,14 @@ def seed():
                           'HUMAN BATTERY</span>'),
         'superseded-marker': ('s.md', 'BRAND-SUPERSEDED BEGIN 2026-12-28\n'
                               'never closed'),
+        # Scoped to public/brand/, so the fixture has to live there. The body
+        # is the shape the transfer actually appended, root attribute and all.
+        'c2pa': ('public/brand/wordmark-dark.svg',
+                 '<svg xmlns="http://www.w3.org/2000/svg" '
+                 'xmlns:c2pa="http://c2pa.org/manifest">\n'
+                 '<path d="M0 0"/>\n'
+                 '<metadata><c2pa:manifest>QUJD</c2pa:manifest></metadata>\n'
+                 '</svg>'),
     }
     global ROOT
     real = ROOT
@@ -461,7 +489,9 @@ def seed():
     for kind, (name, body) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             ROOT = tmp
-            open(os.path.join(tmp, name), 'w', encoding='utf-8').write(body)
+            dest = os.path.join(tmp, name)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            open(dest, 'w', encoding='utf-8').write(body)
             found, _ = run([name])
             kinds = {k for k, *_ in found}
             print(f'  {kind:18} {"fires" if kind in kinds else "DEAD, matched nothing"}')
@@ -474,7 +504,7 @@ def seed():
         print(f'\n  SEED FAILED: these checks matched nothing and are dead: '
               f'{", ".join(failed)}', file=sys.stderr)
         return 1
-    print('\n  seed ok: all eight checks fire on a known-bad fixture')
+    print(f'\n  seed ok: all {len(cases)} checks fire on a known-bad fixture')
     return 0
 
 
