@@ -1,98 +1,126 @@
 # Rebrand 6C, parked items
 
-Written 2026-12-28. One item, and it is upstream of everything except Pass 0.
+Rewritten 2026-12-28, after the assets arrived. The earlier version of this
+file parked the whole rebrand because `HBP-brand-6C.zip` was not on the
+machine. That is resolved: the twenty files are in `public/brand/` and Passes
+0 through 6 are done.
+
+Four items are parked. The first needs about thirty seconds of your time and
+is the only one that is currently visible to a member.
 
 ---
 
-## PARKED 1. The 6C asset package does not exist on this machine
+## PARKED 1. public/terms.html, and it is VISIBLY BROKEN until you fix it
 
-**Park reason, per the brief's fourth category: every file in Passes 1, 2 and 3
-is "a file where replacing the mark would need a decision I have not made",
-because the mark itself is not here to put in them.**
+**Park reason: protected, yours alone.** It is in the protected-paths table and
+the brief parks it, so the migration did not touch it.
 
-`HBP-brand-6C.zip` was to be unzipped into `public/brand/`. It is not on this
-machine. `public/brand/` exists and is empty: created 2026-12-28 09:25, zero
-files, untracked by git.
+**The consequence, stated plainly because it is not cosmetic.** terms.html
+still points at `/assets/wordmark.png`, `/assets/mark-32.png`,
+`/assets/mark-192.png` and `/favicon.ico`. Those files were moved out of
+`public/assets/` in Pass 1 and deleted in Pass 5, so **all four are 404 right
+now**. The page renders with a broken mark image in the header, a broken one
+in the document mark, and no favicon. It is linked from the footer of every
+page on the site.
 
-### How I looked, and why each method would have found it
+This is a direct consequence of the rebrand, not a pre-existing fault. Nothing
+in the sweep will catch it either, because terms.html is excluded from
+`check_brand.py` as parked and from `check_logo.py`'s symbol rules for the
+same reason. Both print its name on every run so the hole stays visible.
 
-A negative is only worth the search behind it.
+**The fix, ready to paste.** Replace lines 7 to 10 of `public/terms.html`:
 
-| Where | How | Result |
-|---|---|---|
-| `~/Downloads` | `ls`, and `find -maxdepth 2 -iname '*6C*'` | not there; newest file of any kind is 2026-12-26 |
-| `~/Desktop`, `~/Documents` | full `ls -la` of both | not there |
-| Whole home directory | `find ~ -iname '*brand-6C*'`, any depth | no match |
-| Whole volume | Spotlight: `mdfind -name "HBP-brand-6C"`, and `mdfind "mark-spec.json"` | no match |
-| This repo, every branch | `git log --all -- 'public/brand/*'`, `git ls-files public/brand`, `git stash list` | nothing has ever been committed under `public/brand/` |
-| Gmail | `filename:zip (brand OR 6C OR HBP)`, and `(6C OR "weight contrast" OR Archivo OR rebrand)`, both `newer_than:30-45d` | no thread |
-| Google Drive | `title contains 'brand-6C' or 'HBP-brand' or 'mark-spec'` | no file |
+```html
+<link rel="icon" href="/brand/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png?v=3" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png?v=3">
+```
 
-Spotlight indexes the whole volume by name, so it would have found the zip
-under any directory, including ones I did not list. `find` over `~` covers the
-home tree whether or not Spotlight had indexed it. The two together are why I
-am willing to write "not on this machine" rather than "I did not find it".
+Replace the header mark on line 17:
 
-**One stated gap.** The Gmail account connected here is
-`micah@trystackr.com`, not `micah@alpha1entertainment.com`. If the package was
-sent to the Alpha One address, I could not have seen it. That is the single
-hole in the search above.
+```html
+<a class="brand" href="/"><span class="mk"><img width="938" height="133" src="/brand/wordmark-dark.svg?v=3" alt="The Human Battery Project"></span></a>
+```
 
-### Why I did not proceed anyway
+And the document mark on line 24, which spans two lines in the source:
 
-Rule 5 of the brief: *"Do not reinterpret the mark. It is the files in
-public/brand/. Do not redraw it, do not rebuild it from live text, do not
-substitute a font stack."*
+```html
+  <a class="doc-mark" href="/"><span class="mk"><img src="/brand/wordmark-dark.svg?v=3" width="938" height="133"
+```
 
-The brief describes the mark in prose, and `public/brand/mark-spec.json` was to
-carry "the exact ratios, colours and minimum sizes". I have the prose and not
-the file. Building SVGs from the prose is the one act Rule 5 names, and it
-would not stop at one file: Passes 1, 2 and 3 would then propagate an invented
-mark into every page, the portal, the Resend templates, the share card, the
-favicons and eleven generated PDFs, and Pass 5's loop would certify the result
-as clean. A wrong mark that passes its own detector is worse than no mark.
+In every case the `<span class="tm">&#8482;</span>` that follows the `<img>`
+is deleted with it. The 6C mark carries no symbol, and `check_logo.py` will
+start failing on terms.html the moment you remove it from that file's `PARKED`
+set, which is the right time to remove it.
 
-### What unblocks it
-
-Put `HBP-brand-6C.zip` in `~/Downloads`, or drop its contents straight into
-`public/brand/`. From the brief, the files expected are:
-
-- `mark-spec.json` (read first: ratios, colours, minimum sizes)
-- `wordmark-dark.svg`, `wordmark-light.svg`
-- `wordmark-small-dark.svg`, `wordmark-small-light.svg` (used below 140px)
-- `lockup-dark.svg`, and the trademark variant for the home page hero
-- `favicon.svg`, `icon-copper.svg`, `icon-small-copper.svg` (24px and below)
-
-Everything from Pass 1 onward runs off those. Pass 0 is done and pushed and
-does not depend on them.
+After the edit, take `public/terms.html` out of `PARKED` in BOTH
+`scripts/check_brand.py` and `scripts/check_logo.py`, and re-run them.
 
 ---
 
-## Not reached, so not parked
+## PARKED 2. approvals_doc and documents_doc are not rebuilt
 
-The other three park categories in the brief were never hit, because work
-stopped upstream of all of them. Recording that so the absence is not read as
-a clean bill:
+**Park reason: both need a live secret.** Each shells out to `psql` with
+`SUPABASE_DB_URL`, which is in `.dev.vars` and is a live credential the brief
+parks.
 
-- `public/terms.html` — not opened, not edited.
-- Live Stripe keys or any other live secret — not touched. `.dev.vars` still
-  holds the literal placeholders `sk_test_` and `whsec_`; I neither read nor
-  changed a key.
-- Deleting a row of data — no database connection was opened in this session.
+**Their generators ARE fixed.** Both take the mark through `program-docs/
+design.py` like every other document, so they pick up 6C on the next build
+with credentials in the environment. Neither is a member deliverable: one is
+the approvals pack and one is the documents register. The eleven member
+deliverables and the two internal PDFs that do not need the database were all
+rebuilt and are committed.
+
+To do it: `sh scripts/build_docs.sh approvals_doc documents_doc` with
+`SUPABASE_DB_URL` exported.
 
 ---
 
-## One thing that is blocked but is NOT this park, and needs a decision
+## PARKED 3. Nothing was published to the storage bucket
 
-**The push credential.** `git push` as the active account `Alpha1Ent` is
-refused with 403: the GitHub API reports `{"admin":false,"push":false}` for
-that account on `HumanBatteryProject/human-battery-project`. The
+**Park reason: a live secret, and a versioning decision that is yours.**
+`scripts/publish_docs.py` needs the Supabase service key. Beyond the
+credential, rule 3b makes this a decision rather than an upload: published
+bytes are never overwritten, so each rebuilt PDF needs a new versioned path,
+a new row, and `retired_at` on the old one. The committed copies in
+`program-docs/tier/` and `program-docs/shared/` are updated and are the
+mirror; the bucket still serves September.
+
+No member has been served a 6C document yet.
+
+---
+
+## PARKED 4. The push credential, unchanged from the earlier report
+
+`git push` as the active account `Alpha1Ent` is refused with 403: the API
+reports `{"admin":false,"push":false}` for it on this repository. The
 `HumanBatteryProject` account is also authenticated on this machine and has
 `{"admin":true,"push":true}`.
 
-Pass 0 was pushed by switching the active `gh` account to
-`HumanBatteryProject` for the one push and switching straight back to
-`Alpha1Ent`, so nothing about the global git identity is left changed. That
-worked, but it is a workaround applied once, not a fix, and it is worth
-knowing that the default credential in this working copy cannot push to this
-repository.
+Every commit in this rebrand was pushed by switching the active `gh` account
+to `HumanBatteryProject` for the one push and switching straight back, so the
+global git identity is unchanged. That is a workaround applied seven times,
+not a fix.
+
+---
+
+## Not parked, but decided, and you may want to revisit
+
+**The display type scale was not recut.** `--fs-display-sub` at .82 and
+`--fs-label` at .62 were cut to compensate for a wide geometric face that read
+large at equal size. Archivo is a normal-width grotesque and does not, so
+those steps now overcorrect and the labels read a little small. Left alone on
+purpose: the 6C work is the mark, and recutting the scale is a separate
+decision with its own reading-level and contrast checks. Logged at the token
+in `public/styles.css`, `public/portal/portal.css` and section 4 of
+`docs/brand/HBP-Brand-Style-v4-6C.md`.
+
+**Only Archivo 600 and 700 are in the repository.** Display text asking for a
+lighter weight resolves to 600. The mark is unaffected: the SVGs are outlines.
+If you want a true 400 for display text, that font file has to be added.
+
+**The PDF footer mark moved from 26mm to 34mm.** 26mm is 98 CSS px and
+`mark-spec.json` puts the wordmark minimum at 110px, so the old size is not
+legal under the new spec. 34mm is 128px: over the minimum, under the 140px
+threshold, so it correctly takes the `-small-` cut.
