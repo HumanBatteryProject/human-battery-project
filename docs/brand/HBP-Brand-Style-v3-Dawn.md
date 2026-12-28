@@ -2,7 +2,7 @@
 
 Version 3, "Dawn". Source: the Human Battery Brand design system, updated September 27, 2026 with the ™ rule. This file overrides any older colour, logo or type choice in the repo.
 
-Received from the owner on 2026-09-27. `brand/tokens.json` is generated to agree with section 3, `program-docs/design.py` implements sections 2, 4 and 5 for the PDFs, and `scripts/check_brand.py` enforces section 8.
+Received from the owner on 2026-09-27. `brand/tokens.json` is generated to agree with section 3, `program-docs/design.py` implements sections 2, 4 and 5 for the PDFs, and `scripts/check_brand_pdfs.py` enforces section 8 (it was `scripts/check_brand.py` until 2026-12-28, when that name was taken by the retired-identity tree sweep).
 
 ## 1. The direction: Dawn
 

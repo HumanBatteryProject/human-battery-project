@@ -229,7 +229,7 @@ def build():
   </ul>
   <h2>Retired values</h2>
   <p>Any file still using one of these is stale. This list is read from
-  brand/tokens.json, and scripts/check_brand.py fails a commit that reintroduces one.</p>
+  brand/tokens.json, and scripts/check_brand_pdfs.py fails a commit that reintroduces one.</p>
   <table><tr><th>Old</th><th>Replace with</th></tr>{retired}</table>
 </div>
 """

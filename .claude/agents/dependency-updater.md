@@ -19,7 +19,7 @@ The PDF toolchain is the one people forget, and it has already cost four days:
 the tier PDFs went stale because weasyprint could not load its libraries and
 the only symptom was a rendering error nobody was running. `scripts/build_docs.sh`
 exists because of it. An update to that toolchain is not done until
-`sh scripts/build_docs.sh` has rebuilt every document and `check_brand.py` has
+`sh scripts/build_docs.sh` has rebuilt every document and `check_brand_pdfs.py` has
 passed.
 
 ## The rule for this seat
@@ -67,7 +67,7 @@ every model call in `ai_calls`.
 Gate: <pasted>
 PDF rebuild: <n> of <n> documents, extracted text identical: <yes/no, and
 where it differs>
-check_brand: <pasted>
+check_brand_pdfs: <pasted>
 
 ## Held back (<n>)
 <package>, <from> to <to>, because <why: a major version, a build step, a
