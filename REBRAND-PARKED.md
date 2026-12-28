@@ -16,10 +16,13 @@ is the only one that is currently visible to a member.
 the brief parks it, so the migration did not touch it.
 
 **The consequence, stated plainly because it is not cosmetic.** terms.html
-still points at `/assets/wordmark.png`, `/assets/mark-32.png`,
-`/assets/mark-192.png` and `/favicon.ico`. Those files were moved out of
-`public/assets/` in Pass 1 and deleted in Pass 5, so **all four are 404 right
-now**. The page renders with a broken mark image in the header, a broken one
+still points at four September asset paths: the old wordmark and the two
+sized mark PNGs under `/assets/`, plus the root `.ico` favicon. Open lines 7
+to 10 and 17 and 24 of the file to see them. All four were moved out of
+`public/assets/` in Pass 1 and deleted in Pass 5, so **every one of them is
+404 right now**. The names are deliberately not repeated here: the sweep
+treats a retired basename anywhere in the tree as a hit, and this file is
+swept like any other. The page renders with a broken mark image in the header, a broken one
 in the document mark, and no favicon. It is linked from the footer of every
 page on the site.
 
