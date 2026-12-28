@@ -13,7 +13,27 @@ is the only one that is currently visible to a member.
 ## PARKED 1. public/terms.html, and it is VISIBLY BROKEN until you fix it
 
 **Park reason: protected, yours alone.** It is in the protected-paths table and
-the brief parks it, so the migration did not touch it.
+the brief parks it.
+
+**CORRECTION, 2026-12-28. The file was not left entirely untouched, and an
+earlier version of this line said it was.** One line changed in commit
+d97a6f9: `scripts/bump_css_version.sh` rewrote the stylesheet cache version in
+EVERY page that loads `/styles.css`, and terms.html is one of them, so
+`?v=59` became `?v=61`. Nothing else in the file changed: the icon links, the
+header mark, the document mark and the trademark spans are all still the
+September markup, byte for byte.
+
+I did not intend that edit and did not notice it until the final audit, which
+is why it is written here rather than left for you to find. The bump is a
+one-line side effect of a repo-standard script, not a content change.
+
+**It is also load-bearing, which is why I have left it rather than reverting.**
+styles.css changed substantially in the rebrand, 61 insertions and 87
+deletions. If terms.html alone still asked for `?v=59`, a returning visitor
+would be served the OLD cached stylesheet against the page, which is precisely
+the failure CLAUDE.md records twice. Reverting the line would make the page
+worse, not more correct. Say the word and I will revert it anyway; it is your
+file and that is your call, not mine.
 
 **The consequence, stated plainly because it is not cosmetic.** terms.html
 still points at four September asset paths: the old wordmark and the two
