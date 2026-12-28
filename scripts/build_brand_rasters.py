@@ -17,6 +17,9 @@ Three places need a raster and an SVG will not do:
 
   wordmark-email@2x.png  email clients do not render SVG at all. Exported at 2x
                         the display width so it is sharp on a retina client.
+  *-print.png           the PDFs. WeasyPrint gets a PNG so the mark stays one
+                        countable image object per placement, which is what
+                        scripts/check_brand_pdfs.py proves is there.
 
 The share card is composed here rather than kept as a checked-in SVG, because
 it is the lockup on the indigo field and nothing else: a rect and the lockup's
@@ -51,6 +54,24 @@ ICONS = [
 
 SHARE = ('share-card.png', 'lockup-dark.svg', 1200, 630)
 EMAIL = ('wordmark-email@2x.png', 'wordmark-dark.svg', 960)
+
+# The PDFs. WeasyPrint is given PNGs and not the SVGs, so that the mark stays
+# one embedded image object per placement and scripts/check_brand_pdfs.py can
+# still count it: that check proves the mark is ON the page, and against a
+# vector mark it would have nothing to count and would pass an empty cover.
+# Rendered far above print resolution. The largest placement is the 90mm cover,
+# which at 2400px is about 677dpi.
+PRINT = [
+    ('lockup-dark-print.png', 'lockup-dark.svg', 2400),
+    ('wordmark-light-print.png', 'wordmark-light.svg', 2400),
+    # The footer, at 34mm, is 128 CSS px: under the 140px threshold, so it is
+    # the -small- cut with HUMAN at weight 400. Both grounds, because the tier
+    # documents put the same footer on ivory content pages AND on dark section
+    # dividers, and one cut cannot serve both: the ink cut on indigo is dark on
+    # dark and effectively invisible, which is what it was until 2026-12-28.
+    ('wordmark-small-light-print.png', 'wordmark-small-light.svg', 1200),
+    ('wordmark-small-dark-print.png', 'wordmark-small-dark.svg', 1200),
+]
 
 
 def need_rsvg():
@@ -97,7 +118,7 @@ def share_card(out_path):
 
 
 def main():
-    wanted = [i[0] for i in ICONS] + [SHARE[0], EMAIL[0]]
+    wanted = [i[0] for i in ICONS] + [SHARE[0], EMAIL[0]] + [p[0] for p in PRINT]
     if CHECK:
         missing = [w for w in wanted if not os.path.exists(os.path.join(BRAND, w))]
         if missing:
@@ -117,6 +138,10 @@ def main():
 
     render(os.path.join(BRAND, EMAIL[1]), os.path.join(BRAND, EMAIL[0]), EMAIL[2])
     print(f'  {EMAIL[0]:24} {EMAIL[2]}px wide  from {EMAIL[1]} (2x of 480)')
+
+    for out, src, w in PRINT:
+        render(os.path.join(BRAND, src), os.path.join(BRAND, out), w)
+        print(f'  {out:24} {w}px wide  from {src} (print)')
     return 0
 
 

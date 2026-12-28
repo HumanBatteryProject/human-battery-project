@@ -141,33 +141,33 @@ body{{margin:0;font-family:'Spectral';color:{INK};background:{PAPER};font-size:1
 .page:last-child{{page-break-after:auto}}
 .cover{{page:cover;background:{NAVY};color:#F6F1E7;display:flex;flex-direction:column;
   justify-content:space-between;width:215.9mm;height:279.4mm;padding:24mm 20mm;margin:0}}
-.cover .s{{font-family:'Michroma';font-size:7.4pt;letter-spacing:.24em;color:{COPPER}}}
-.cover h1{{font-family:'Michroma';font-size:19pt;line-height:1.3;margin:6mm 0 0;color:#F6F1E7;font-weight:400}}
+.cover .s{{font-family:'Archivo';font-size:7.4pt;letter-spacing:.24em;color:{COPPER}}}
+.cover h1{{font-family:'Archivo';font-size:19pt;line-height:1.3;margin:6mm 0 0;color:#F6F1E7;font-weight:400}}
 .cover .d{{font-size:11.5pt;color:#A8A096;margin-top:6mm;max-width:132mm;line-height:1.5}}
-.cover .meta{{font-family:'Michroma';font-size:6.6pt;letter-spacing:.14em;color:#A8A096;line-height:2}}
-h1{{font-family:'Michroma';font-size:12.5pt;font-weight:400;margin:0 0 2mm;line-height:1.3}}
-h2{{font-family:'Michroma';font-size:8.2pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;
+.cover .meta{{font-family:'Archivo';font-size:6.6pt;letter-spacing:.14em;color:#A8A096;line-height:2}}
+h1{{font-family:'Archivo';font-size:12.5pt;font-weight:400;margin:0 0 2mm;line-height:1.3}}
+h2{{font-family:'Archivo';font-size:8.2pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;
   margin:8mm 0 3mm;padding-bottom:1.6mm;border-bottom:.4pt solid {RULE}}}
-.kicker{{font-family:'Michroma';font-size:6.2pt;letter-spacing:.22em;color:{MUTED};margin:0 0 3mm}}
+.kicker{{font-family:'Archivo';font-size:6.2pt;letter-spacing:.22em;color:{MUTED};margin:0 0 3mm}}
 p{{margin:0 0 3mm}}
-.sec{{font-family:'Michroma';font-size:6.8pt;letter-spacing:.12em;color:{COPPER};
+.sec{{font-family:'Archivo';font-size:6.8pt;letter-spacing:.12em;color:{COPPER};
   margin:5mm 0 2mm;page-break-after:avoid}}
 .tiny{{font-size:8.2pt;line-height:1.45;color:{MUTED}}}
 .lead{{font-size:10.6pt;color:{INK};margin-bottom:5mm}}
 .stamp{{border:.4pt solid {RULE};border-radius:1.4mm;padding:3mm 4mm;margin:0 0 5mm;
   font-size:8.2pt;line-height:1.6;color:{MUTED};page-break-inside:avoid}}
-.stamp b{{color:{INK};font-family:'Michroma';font-size:6.2pt;letter-spacing:.06em}}
-.stamp .hash{{font-family:'Michroma';font-size:5.6pt;letter-spacing:.04em;word-break:break-all;color:{MUTED}}}
+.stamp b{{color:{INK};font-family:'Archivo';font-size:6.2pt;letter-spacing:.06em}}
+.stamp .hash{{font-family:'Archivo';font-size:5.6pt;letter-spacing:.04em;word-break:break-all;color:{MUTED}}}
 .unreviewed{{color:{AMBER}}}
 .box{{border:.4pt solid {RULE};border-left:2.4mm solid {COPPER};border-radius:1.4mm;
   padding:3.4mm 4mm;margin:3mm 0;page-break-inside:avoid}}
 .box.warn{{border-left-color:{AMBER}}}
 .box.gap{{border-left-color:{RED}}}
-.box h3{{font-family:'Michroma';font-size:7.2pt;font-weight:400;letter-spacing:.05em;margin:0 0 1.8mm}}
+.box h3{{font-family:'Archivo';font-size:7.2pt;font-weight:400;letter-spacing:.05em;margin:0 0 1.8mm}}
 .box p{{margin:0 0 1.4mm;font-size:9pt;line-height:1.48}}
 .box p:last-child{{margin-bottom:0}}
 table{{width:100%;border-collapse:collapse;margin:2.5mm 0 4mm;font-size:8.8pt}}
-th{{font-family:'Michroma';font-size:6.1pt;letter-spacing:.06em;color:{MUTED};text-align:left;
+th{{font-family:'Archivo';font-size:6.1pt;letter-spacing:.06em;color:{MUTED};text-align:left;
   padding:0 3mm 1.6mm 0;border-bottom:.4pt solid {RULE};vertical-align:bottom}}
 td{{padding:2mm 3mm 2mm 0;border-bottom:.35pt solid {RULE};vertical-align:top;line-height:1.45}}
 tr{{page-break-inside:avoid}}
@@ -176,7 +176,7 @@ tr{{page-break-inside:avoid}}
   page-break-inside:avoid}}
 .sign div{{flex:1}}
 .sign .line{{border-bottom:.4pt solid {MUTED};height:9mm}}
-.sign .lab{{font-family:'Michroma';font-size:5.9pt;letter-spacing:.08em;color:{MUTED};margin-top:1.4mm}}
+.sign .lab{{font-family:'Archivo';font-size:5.9pt;letter-spacing:.08em;color:{MUTED};margin-top:1.4mm}}
 ul{{margin:0 0 3mm;padding-left:5mm}} li{{margin-bottom:1.6mm;line-height:1.48}}
 """
 
@@ -211,7 +211,7 @@ DOC = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>{CSS}</style></head><body>
 
 <div class="page cover">
-  {D.footer_mark()}<div>{D.mark(D.WORDMARK_DARK, 74)}<div class="s">THE HUMAN BATTERY PROJECT</div>
+  {D.footer_mark()}<div>{D.mark(D.LOCKUP_DARK, 74)}<div class="s">THE HUMAN BATTERY PROJECT</div>
   <h1>Every word a member<br>has to agree to</h1>
   <div class="d">The five consent documents in full, the medication screening
   table, and the sentences the software says when something is wrong. Read from

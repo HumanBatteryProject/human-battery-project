@@ -67,8 +67,17 @@ for name in sorted(os.listdir(os.path.join(ROOT, 'program-docs'))):
             problems.append(f'{name}: uses retired {hexv}, {tok["retired"][hexv]}')
     if re.search(r'\bNewsreader\b', src):
         problems.append(f'{name}: uses the retired Newsreader face, the reading face is Spectral')
-    if 'lockup-dark' in src:
-        problems.append(f'{name}: references lockup-dark.png, which does not exist')
+    # Every asset path a generator names must EXIST. This replaced a hardcoded
+    # check for the string 'lockup-dark' on 2026-12-28. That guard was written
+    # when six generators referenced a lockup-dark.png that was never in the
+    # repository, and it hardcoded the one filename that had been wrong rather
+    # than the rule underneath it. The 6C work legitimately references
+    # lockup-dark-print.png, which does exist, and the old guard fired on it:
+    # a check built from one remembered suspect cannot tell a real file from
+    # the one it was looking for. This enumerates every path instead.
+    for ref in re.findall(r'["\']((?:public|program-docs)/[^"\']+\.(?:png|svg|jpg|ttf|woff2?))["\']', src):
+        if not os.path.exists(os.path.join(ROOT, ref)):
+            problems.append(f'{name}: references {ref}, which does not exist')
 
 if problems:
     print('  BRAND CHECK FAILED:', file=sys.stderr)

@@ -132,16 +132,16 @@ CSS = B.CSS + """
 .ag{border-top:.4pt solid #E4DED2;padding:3.2mm 0;page-break-inside:avoid}
 .ag:first-of-type{border-top:0}
 .ag .hd{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
-.ag b{font-family:'Michroma';font-size:7.6pt;letter-spacing:.04em;color:#1A1714}
-.ag .st{font-family:'Michroma';font-size:5.8pt;letter-spacing:.12em;white-space:nowrap}
+.ag b{font-family:'Archivo';font-size:7.6pt;letter-spacing:.04em;color:#1A1714}
+.ag .st{font-family:'Archivo';font-size:5.8pt;letter-spacing:.12em;white-space:nowrap}
 .ag .job{margin:1.2mm 0 1.4mm;font-size:9.2pt;line-height:1.42}
 .ag .det{font-size:8pt;color:#6E655C;margin:0 0 1.4mm}
 .ag .nv{font-size:8.2pt;color:#6E655C;margin:0;padding-left:4mm;border-left:2px solid #7A4A2E}
-.ag .nv i{font-style:normal;font-family:'Michroma';font-size:5.6pt;letter-spacing:.1em;
+.ag .nv i{font-style:normal;font-family:'Archivo';font-size:5.6pt;letter-spacing:.1em;
   display:block;margin-bottom:.8mm;color:#7A4A2E}
-.tot{font-family:'Michroma';font-size:6.4pt;letter-spacing:.14em;color:#6E655C;margin-top:5mm}
+.tot{font-family:'Archivo';font-size:6.4pt;letter-spacing:.14em;color:#6E655C;margin-top:5mm}
 .sum{width:100%;border-collapse:collapse;margin-top:3mm;font-size:9pt}
-.sum th{font-family:'Michroma';font-size:6pt;letter-spacing:.12em;text-transform:uppercase;
+.sum th{font-family:'Archivo';font-size:6pt;letter-spacing:.12em;text-transform:uppercase;
   text-align:left;color:#6E655C;border-bottom:.4pt solid #E4DED2;padding:1.6mm 2mm}
 .sum td{padding:1.6mm 2mm;border-bottom:.4pt solid #F0EAE0;vertical-align:top}
 """
@@ -200,7 +200,7 @@ def agents_doc():
 {D.footer_mark()}
 
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">EVERY AGENT</div>
   <div class="s">WHO DOES WHAT, AND WHAT NONE OF THEM MAY DO</div>

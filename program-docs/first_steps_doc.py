@@ -67,13 +67,13 @@ def render(key):
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{B.CSS}{D.EXTRA_CSS}
 h3{{color:#2A78D6;margin-bottom:2mm}}
 .card{{display:grid;grid-template-columns:12mm 1fr;gap:4mm;margin-bottom:7mm}}
-.card .n{{font-family:'Michroma';font-size:16pt;color:#2A78D6;line-height:1}}
+.card .n{{font-family:'Archivo';font-size:16pt;color:#2A78D6;line-height:1}}
 .gate{{border-left:2pt solid #7A4A2E;padding-left:4mm;margin-top:6mm}}
 </style></head><body>
 
 {D.footer_mark()}
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">Your First Steps</div>
   <div class="s">BEFORE DAY ONE</div>
@@ -122,7 +122,7 @@ h3{{color:#2A78D6;margin-bottom:2mm}}
   {D.band(D.NAVY)}
   <div class="kicker">THE HONEST PART</div>
   <h1>What this is, and is not</h1>
-  <p>The Human Battery Project is an educational wellness program, not medical treatment. It does not diagnose or treat any condition and does not replace your physician.</p>
+  <p>{D.PROGRAM_NAME_TM} is an educational wellness program, not medical treatment. It does not diagnose or treat any condition and does not replace your physician.</p>
   <p>Any laboratory result outside the reference range is referred to a physician. Every time.</p>
   <p>If you take prescription medication, review any change to your eating window, and any sauna or cold exposure, with your prescriber before starting. Never adjust a medication on your own because of anything in this document.</p>
   <p>Stop and seek medical care for chest pain, fainting, shortness of breath at rest, or any new symptom that concerns you.</p>

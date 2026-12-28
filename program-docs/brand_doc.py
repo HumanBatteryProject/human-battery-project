@@ -96,12 +96,12 @@ def build():
     doc = f"""<meta charset="utf-8"><style>{CSS}</style>
 {D.footer_mark()}
 <div class="cover">
-  {D.mark(D.WORDMARK_DARK, 96)}
+  {D.mark(D.LOCKUP_DARK, 96)}
   <div class="t">Brand Style</div>
-  <div class="s">VERSION 3 &middot; DAWN</div>
+  <div class="s">VERSION 4 &middot; 6C WEIGHT CONTRAST</div>
   <div class="d">The field is deep indigo, the hour before sunrise, not pure
-  black. The copper wordmark sits on it unchanged. On indigo the copper reads as
-  first light rather than polished metal.</div>
+  black. The mark is weight, not finish: HUMAN light against BATTERY heavy, with
+  THE and PROJECT in copper above and below.</div>
 </div>
 
 <div class="page">
@@ -124,47 +124,61 @@ def build():
 
 <div class="page">
   <div class="kicker">02 / THE MARK</div>
-  <h1>The wordmark, and the trademark beside it</h1>
-  <p class="lede">Squared geometric capitals, wide tracking, a polished copper
-  gradient with a specular highlight.</p>
-  <div class="field-demo">{D.mark(D.WORDMARK_DARK, 82)}</div>
+  <h1>Weight contrast</h1>
+  <p class="lede">HUMAN in Archivo 300 beside BATTERY in Archivo 700. THE above
+  and PROJECT below, in copper, letter-spaced and centred. No symbol, no
+  gradient, no metallic anything.</p>
+  <div class="field-demo">{D.mark(D.LOCKUP_DARK, 82)}</div>
   <h3>Rules</h3>
   <ul>
-    <li>Use the supplied file only. Never recreate it in type.</li>
-    <li>Show it on the field, surface-field, or surface-night on the book jacket only.
-        Never on ivory, a photograph or copper.</li>
-    <li>Clear space: space-6, 64px, or the cap height of HUMAN, whichever is larger,
-        on all four sides.</li>
-    <li>Never recolour it, add a glow, outline it, stretch it, set it in another
-        face, or separate PROJECT from the wordmark.</li>
+    <li>Use the supplied file only. The files are OUTLINES, not live text, so
+        they need no font installed and must never be rebuilt by setting the
+        words in Archivo.</li>
+    <li>Two shapes, two jobs. The WORDMARK is HUMAN BATTERY alone. The LOCKUP
+        adds THE and PROJECT. Headers and footers take the wordmark; covers,
+        heroes and title pages take the lockup.</li>
+    <li>Pick the cut by ground. A -dark file is ivory ink for dark grounds, a
+        -light file is copper ink for light grounds.</li>
+    <li>Clear space: 0.3 of the cap height of the main line, on all four sides.</li>
+    <li>Never recolour it, add a gradient, glow, shadow or outline, stretch it,
+        set it in another face, or separate PROJECT from the lockup.</li>
   </ul>
 </div>
 
 <div class="page">
   <div class="kicker">02 / THE MARK, CONTINUED</div>
-  <h1>The flat fallback, and the trademark</h1>
-  <p class="lede">The gradient cannot survive one-colour print, embroidery, a
-  favicon, an email signature, or anything under about 120px wide.</p>
-  <p>Use flat copper on the field, and flat copper-ink on ivory. A flat mark is
-  correct. A muddy gradient is not.</p>
+  <h1>Small sizes, and the trademark</h1>
+  <p class="lede">Below 140px wide for the wordmark, or 24px for the icon, HUMAN
+  steps from weight 300 to weight 400. The 300 breaks up at small sizes.</p>
+  <p>Those are the -small- files, and they are a different drawing rather than
+  the same one scaled. Use them below the threshold and the full cut at or above
+  it.</p>
   <p style="text-align:center;margin:6mm 0">{D.mark(D.WORDMARK_INK, 72)}</p>
+  <h2>Minimum sizes</h2>
+  <ul>
+    <li>Full lockup: 180px wide.</li>
+    <li>Wordmark: 110px wide.</li>
+    <li>Icon: 16px.</li>
+    <li>Below the wordmark minimum, use the monogram instead of shrinking it.</li>
+  </ul>
   <h2>The trademark</h2>
   <ul>
-    <li>Every appearance of the logo carries a trademark symbol, set small at the
-        upper right of the wordmark, beside the end of HUMAN BATTERY.</li>
-    <li>It is a separate element placed next to the logo. Never edit the logo file
-        to add it.</li>
-    <li>Its colour matches the mark: copper or copper-light on the field,
-        copper-ink on ivory.</li>
+    <li><b>The mark carries no symbol.</b> There is no glyph beside it and
+        nothing is positioned against it. This replaced the September rule on
+        2026-12-28.</li>
+    <li>The one trademarked mark is a separate FILE, lockup-dark-tm.svg, with
+        the symbol drawn in. It is used on the home page hero and nowhere else.</li>
     <li>In text, add it the first time {D.PROGRAM_NAME_TM} appears in a document,
-        page or email. Later mentions do not need it.</li>
+        page or email. Later mentions do not need it. This is unchanged: it is a
+        convention about prose, not about the mark.</li>
     <li>Use the trademark symbol, not the registered symbol. Switch only once the
         registration is granted.</li>
   </ul>
-  <div class="note">Placement is measured, not judged by eye. The cap height of
-  HUMAN is 0.1837 of the image height, the right edge of HUMAN BATTERY is 0.9622
-  of the width and its top is 0.3619 of the height. All three assets share one
-  2172 x 724 canvas, so one set of numbers serves all of them.</div>
+  <div class="note">The ratios are in public/brand/mark-spec.json and are the
+  source for every placement. THE and PROJECT are 0.235 of the main line's cap
+  height and tracked 0.44em; the baseline gap is 0.42 of cap; the space between
+  HUMAN and BATTERY is 0.21 of cap; clear space is 0.3 of cap. The wordmark is
+  937.70 x 133 and the lockup 937.70 x 251.31, both tight to the ink.</div>
   <div class="note bad">One rule cannot currently be met. Clear space is space-6,
   16.93mm, or the cap height, whichever is larger. The page bottom margin is
   14mm, so a footer mark cannot satisfy it without repaginating every document.
@@ -195,12 +209,12 @@ def build():
 
 <div class="page">
   <div class="kicker">04 / TYPE</div>
-  <h1>Three faces, three jobs</h1>
+  <h1>Two faces, three jobs</h1>
   <table>
     <tr><th>Role</th><th>Family</th><th>Rules</th></tr>
-    <tr><td>Display</td><td class="mono">Michroma</td>
-        <td>Wordmark text and eyebrows only. Always tracked out, 0.18em wordmark,
-            0.30em eyebrow. Never below 11px, never running text.</td></tr>
+    <tr><td>Display</td><td class="mono">Archivo</td>
+        <td>Headings, eyebrows and labels. Tracked out for eyebrows. The mark
+            is set in Archivo but ships as outlines, so it needs no font.</td></tr>
     <tr><td>Headings, labels, figures</td><td class="mono">Archivo</td>
         <td>h1 34/40 700, h2 24/30 700, h3 17/24 600 +0.02em.</td></tr>
     <tr><td>Reading text</td><td class="mono">Spectral</td>

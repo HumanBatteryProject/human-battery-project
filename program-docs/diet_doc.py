@@ -55,7 +55,7 @@ def diet_doc():
 
 {D.footer_mark()}
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">DIETARY GUIDELINES</div>
   <div class="s">ALL TIERS</div>
@@ -154,7 +154,7 @@ def diet_doc():
   <h1>How to build a plate</h1>
   {bp}
   <div class="rule" style="margin-top:6mm">The cookbook is built only from the approved list. Each recipe logs as a single tap in the portal.</div>
-  <div class="rule">The Human Battery Project is an educational wellness program, not medical treatment. If you take prescription medication, review any dietary change with your prescriber. If you have a history of disordered eating, do not use an eating window without professional support.</div>
+  <div class="rule">{D.PROGRAM_NAME_TM} is an educational wellness program, not medical treatment. If you take prescription medication, review any dietary change with your prescriber. If you have a history of disordered eating, do not use an eating window without professional support.</div>
 </div>
 
 <div class="page">

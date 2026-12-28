@@ -71,15 +71,15 @@ body{{margin:0;font-family:'Spectral';color:{INK};background:{PAPER};font-size:9
 .page:last-child{{page-break-after:auto}}
 .cover{{page:cover;background:{NAVY};color:#F6F1E7;display:flex;flex-direction:column;
   justify-content:space-between;width:215.9mm;height:279.4mm;padding:24mm 20mm;margin:0}}
-.cover .s{{font-family:'Michroma';font-size:7.4pt;letter-spacing:.24em;color:{COPPER}}}
-.cover h1{{font-family:'Michroma';font-size:19pt;line-height:1.3;margin:6mm 0 0;color:#F6F1E7;font-weight:400}}
+.cover .s{{font-family:'Archivo';font-size:7.4pt;letter-spacing:.24em;color:{COPPER}}}
+.cover h1{{font-family:'Archivo';font-size:19pt;line-height:1.3;margin:6mm 0 0;color:#F6F1E7;font-weight:400}}
 .cover .d{{font-size:11.5pt;color:#A8A096;margin-top:6mm;max-width:132mm;line-height:1.5}}
-.cover .meta{{font-family:'Michroma';font-size:6.6pt;letter-spacing:.14em;color:#A8A096;line-height:2}}
-h1{{font-family:'Michroma';font-size:12.5pt;font-weight:400;margin:0 0 4mm;line-height:1.3}}
-h2{{font-family:'Michroma';font-size:8.2pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;
+.cover .meta{{font-family:'Archivo';font-size:6.6pt;letter-spacing:.14em;color:#A8A096;line-height:2}}
+h1{{font-family:'Archivo';font-size:12.5pt;font-weight:400;margin:0 0 4mm;line-height:1.3}}
+h2{{font-family:'Archivo';font-size:8.2pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;
   margin:9mm 0 3.5mm;padding-bottom:1.6mm;border-bottom:.4pt solid {RULE}}}
 h2:first-of-type{{margin-top:0}}
-.kicker{{font-family:'Michroma';font-size:6.2pt;letter-spacing:.22em;color:{MUTED};margin:0 0 3mm}}
+.kicker{{font-family:'Archivo';font-size:6.2pt;letter-spacing:.22em;color:{MUTED};margin:0 0 3mm}}
 p{{margin:0 0 2.6mm}}
 .lead{{font-size:10.4pt;line-height:1.55;color:{INK};margin-bottom:5mm}}
 .muted{{color:{MUTED}}}
@@ -88,29 +88,29 @@ p{{margin:0 0 2.6mm}}
   padding:3.4mm 4mm;margin:3mm 0;page-break-inside:avoid}}
 .box.warn{{border-left-color:{AMBER}}}
 .box.done{{border-left-color:{GREEN}}}
-.box h3{{font-family:'Michroma';font-size:7.2pt;font-weight:400;letter-spacing:.05em;margin:0 0 1.8mm}}
+.box h3{{font-family:'Archivo';font-size:7.2pt;font-weight:400;letter-spacing:.05em;margin:0 0 1.8mm}}
 .box p{{margin:0 0 1.4mm;font-size:9pt;line-height:1.46}}
 .box p:last-child{{margin-bottom:0}}
 table{{width:100%;border-collapse:collapse;margin:2.5mm 0 4mm;font-size:8.6pt}}
-th{{font-family:'Michroma';font-size:6.1pt;letter-spacing:.06em;color:{MUTED};text-align:left;
+th{{font-family:'Archivo';font-size:6.1pt;letter-spacing:.06em;color:{MUTED};text-align:left;
   padding:0 2.5mm 1.6mm 0;border-bottom:.4pt solid {RULE};vertical-align:bottom}}
 td{{padding:1.8mm 2.5mm 1.8mm 0;border-bottom:.35pt solid {RULE};vertical-align:top;line-height:1.42}}
 tr{{page-break-inside:avoid}}
 .rule{{border:.4pt solid {RULE};border-radius:1.4mm;padding:3.6mm 4mm;margin:0 0 3mm;
   page-break-inside:avoid}}
 .rule .top{{display:flex;justify-content:space-between;gap:4mm;align-items:baseline;margin-bottom:1.6mm}}
-.rule .key{{font-family:'Michroma';font-size:6.2pt;letter-spacing:.06em;color:{MUTED}}}
-.rule .tier{{font-family:'Michroma';font-size:5.9pt;letter-spacing:.07em;color:{COPPER};
+.rule .key{{font-family:'Archivo';font-size:6.2pt;letter-spacing:.06em;color:{MUTED}}}
+.rule .tier{{font-family:'Archivo';font-size:5.9pt;letter-spacing:.07em;color:{COPPER};
   border:.4pt solid {COPPER};border-radius:1mm;padding:.6mm 1.6mm;white-space:nowrap}}
 .rule .act{{font-size:10pt;line-height:1.45;margin:0 0 2.2mm}}
 .rule dl{{margin:0;display:grid;grid-template-columns:30mm 1fr;gap:1.1mm 3mm;font-size:8.3pt;line-height:1.42}}
-.rule dt{{font-family:'Michroma';font-size:5.9pt;letter-spacing:.06em;color:{MUTED};padding-top:.5mm}}
+.rule dt{{font-family:'Archivo';font-size:5.9pt;letter-spacing:.06em;color:{MUTED};padding-top:.5mm}}
 .rule dd{{margin:0}}
 .rule .flagged{{color:{RED}}}
 .sign{{border-top:.4pt solid {RULE};margin-top:5mm;padding-top:3mm;display:flex;gap:6mm}}
 .sign div{{flex:1}}
 .sign .line{{border-bottom:.4pt solid {MUTED};height:9mm}}
-.sign .lab{{font-family:'Michroma';font-size:5.9pt;letter-spacing:.08em;color:{MUTED};margin-top:1.4mm}}
+.sign .lab{{font-family:'Archivo';font-size:5.9pt;letter-spacing:.08em;color:{MUTED};margin-top:1.4mm}}
 .tick{{width:4.2mm;height:4.2mm;border:.5pt solid {MUTED};border-radius:.8mm;display:inline-block;
   vertical-align:-.7mm;margin-right:2.2mm}}
 ol,ul{{margin:0 0 3mm;padding-left:5mm}}
@@ -191,7 +191,7 @@ DOC = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>{CSS}</style></head><body>
 
 <div class="page cover">
-  {D.footer_mark()}<div>{D.mark(D.WORDMARK_DARK, 74)}<div class="s">THE HUMAN BATTERY PROJECT</div>
+  {D.footer_mark()}<div>{D.mark(D.LOCKUP_DARK, 74)}<div class="s">THE HUMAN BATTERY PROJECT</div>
   <h1>What needs your decision</h1>
   <div class="d">Everything waiting on you before a stranger can apply and receive
   a plan, and the {word(N_RULES)} rules that would build it. Read from the live system on

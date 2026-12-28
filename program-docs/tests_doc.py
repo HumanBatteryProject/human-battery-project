@@ -14,7 +14,7 @@ def svg_mito(c="#2A78D6"):
 <circle cx="90" cy="180" r="4"/><circle cx="170" cy="184" r="4"/><circle cx="220" cy="180" r="4"/><circle cx="300" cy="184" r="4"/></g>
 <g fill="{c}" opacity=".35"><circle cx="150" cy="110" r="3"/><circle cx="230" cy="120" r="3"/><circle cx="200" cy="95" r="3"/></g>
 <g transform="translate(200,110)"><circle r="14" fill="none" stroke="{c}" stroke-width="3"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="{c}" stroke-width="2.5"/></g>
-<text x="200" y="212" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">PROTONS PUMPED ACROSS THE MEMBRANE</text>
+<text x="200" y="212" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">PROTONS PUMPED ACROSS THE MEMBRANE</text>
 </svg>"""
 
 def svg_drain(c="#6E655C", warn="#9C603C"):
@@ -25,8 +25,8 @@ def svg_drain(c="#6E655C", warn="#9C603C"):
 <g stroke="{warn}" stroke-width="2.5" fill="none" stroke-linecap="round">
 <path d="M150 165 q5 18 -4 30"/><path d="M200 165 q5 18 -4 30"/><path d="M250 165 q5 18 -4 30"/></g>
 <g fill="{warn}"><circle cx="146" cy="200" r="3.5"/><circle cx="196" cy="200" r="3.5"/><circle cx="246" cy="200" r="3.5"/></g>
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">CHARGED, AND LEAKING</text>
-<text x="200" y="215" text-anchor="middle" font-family="Michroma" font-size="7" fill="{warn}" letter-spacing="2">INFLAMMATION RUNS IN THE BACKGROUND</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">CHARGED, AND LEAKING</text>
+<text x="200" y="215" text-anchor="middle" font-family="Archivo" font-size="7" fill="{warn}" letter-spacing="2">INFLAMMATION RUNS IN THE BACKGROUND</text>
 </svg>"""
 
 def svg_output(c="#7A4A2E"):
@@ -38,8 +38,8 @@ def svg_output(c="#7A4A2E"):
 <g fill="none" stroke="{c}" stroke-width="2.5" stroke-linecap="round" opacity=".8">
 <path d="M300 70 c20 -20 50 -10 50 15 c0 20 -25 30 -25 45"/><circle cx="325" cy="150" r="3" fill="{c}"/>
 <path d="M300 130 q20 -30 45 -5"/><path d="M305 165 h40"/></g>
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">STORED, THEN SPENT</text>
-<text x="200" y="212" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="2">HORMONES DECIDE HOW MUCH YOU CAN USE</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">STORED, THEN SPENT</text>
+<text x="200" y="212" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="2">HORMONES DECIDE HOW MUCH YOU CAN USE</text>
 </svg>"""
 
 def svg_reserve(c="#1BAF7A", d="#7A4A2E"):
@@ -48,9 +48,9 @@ def svg_reserve(c="#1BAF7A", d="#7A4A2E"):
     dha = f'<circle cx="190" cy="80" r="8" fill="{d}"/><path d="M186 88 q-10 12 -1 22 q7 8 -3 14" stroke="{d}" stroke-width="3" fill="none"/><path d="M194 88 q10 12 1 22 q-7 8 3 14" stroke="{d}" stroke-width="3" fill="none"/><circle cx="190" cy="140" r="8" fill="{d}"/><path d="M186 132 q-10 -12 -1 -22" stroke="{d}" stroke-width="3" fill="none"/><path d="M194 132 q10 -12 1 -22" stroke="{d}" stroke-width="3" fill="none"/>'
     return f"""<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
 {tails}{heads}{dha}
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">THE MEMBRANE, UP CLOSE</text>
-<text x="200" y="185" text-anchor="middle" font-family="Michroma" font-size="7" fill="{d}" letter-spacing="2">DHA IS THE FLEXIBLE ONE</text>
-<text x="200" y="205" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="2">WHAT THE BATTERY IS BUILT FROM</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">THE MEMBRANE, UP CLOSE</text>
+<text x="200" y="185" text-anchor="middle" font-family="Archivo" font-size="7" fill="{d}" letter-spacing="2">DHA IS THE FLEXIBLE ONE</text>
+<text x="200" y="205" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="2">WHAT THE BATTERY IS BUILT FROM</text>
 </svg>"""
 
 def svg_functional(c="#2A78D6"):
@@ -59,10 +59,10 @@ def svg_functional(c="#2A78D6"):
 <path d="M90 60 v70 c0 20 -30 30 -40 20 c-10 -12 5 -40 20 -50 M90 60 v70 c0 20 30 30 40 20 c10 -12 -5 -40 -20 -50"/>
 <path d="M200 140 c-30 -20 -40 -55 -15 -65 c10 -4 15 5 15 10 c0 -5 5 -14 15 -10 c25 10 15 45 -15 65 z"/>
 <path d="M300 70 v40 a25 25 0 0 0 50 0 v-25 M310 70 v-10 M320 70 v-14 M330 70 v-16 M340 70 v-12"/></g>
-<text x="90" y="175" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="1.5">OXYGEN</text>
-<text x="200" y="175" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="1.5">HEART</text>
-<text x="325" y="175" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="1.5">GRIP</text>
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">WHAT BLOOD CANNOT SHOW</text>
+<text x="90" y="175" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="1.5">OXYGEN</text>
+<text x="200" y="175" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="1.5">HEART</text>
+<text x="325" y="175" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="1.5">GRIP</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">WHAT BLOOD CANNOT SHOW</text>
 </svg>"""
 
 def svg_lab(c="#7A4A2E", r="#9C603C"):
@@ -72,8 +72,8 @@ def svg_lab(c="#7A4A2E", r="#9C603C"):
 <path d="M104 140 l16 -30 h40 l16 30 z" fill="{r}" opacity=".6"/>
 <path d="M240 60 c-20 30 -20 60 0 60 c20 0 20 -30 0 -60 z" fill="{r}"/>
 <g fill="none" stroke="{c}" stroke-width="3"><path d="M320 55 c-22 0 -35 18 -35 38 c0 30 35 60 35 60 s35 -30 35 -60 c0 -20 -13 -38 -35 -38 z"/><circle cx="320" cy="92" r="12"/></g>
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">ONE DRAW, ONE FINGER PRICK</text>
-<text x="200" y="205" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="2">WALK IN. NO DOCTOR ORDER NEEDED.</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">ONE DRAW, ONE FINGER PRICK</text>
+<text x="200" y="205" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="2">WALK IN. NO DOCTOR ORDER NEEDED.</text>
 </svg>"""
 
 def svg_rules(c="#2A78D6"):
@@ -81,33 +81,33 @@ def svg_rules(c="#2A78D6"):
 <g fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round">
 <circle cx="120" cy="110" r="55"/><path d="M120 70 v40 l25 15"/>
 <circle cx="280" cy="110" r="55"/><path d="M250 110 h60 M280 80 v60" opacity=".35"/></g>
-<text x="120" y="190" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="1.5">7 TO 9 AM</text>
-<text x="280" y="190" text-anchor="middle" font-family="Michroma" font-size="7" fill="{c}" letter-spacing="1.5">12 HOURS EMPTY</text>
-<text x="200" y="40" text-anchor="middle" font-family="Michroma" font-size="9" fill="{c}" letter-spacing="2">SAME WAY, BOTH TIMES</text>
+<text x="120" y="190" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="1.5">7 TO 9 AM</text>
+<text x="280" y="190" text-anchor="middle" font-family="Archivo" font-size="7" fill="{c}" letter-spacing="1.5">12 HOURS EMPTY</text>
+<text x="200" y="40" text-anchor="middle" font-family="Archivo" font-size="9" fill="{c}" letter-spacing="2">SAME WAY, BOTH TIMES</text>
 </svg>"""
 
 ICONS = {"charge": svg_mito, "drain": svg_drain, "output": svg_output, "reserve": svg_reserve}
 
 CSS2 = B.CSS + """
 .divider{background:#0E1424;color:#F6F1E7;height:279.4mm;width:215.9mm;padding:22mm 20mm;display:flex;flex-direction:column;justify-content:space-between}
-.divider .k{font-family:'Michroma';font-size:8pt;letter-spacing:.3em}
+.divider .k{font-family:'Archivo';font-size:8pt;letter-spacing:.3em}
 .divider h1{color:#fff;font-size:22pt;line-height:1.25;margin:0}
 .divider .d{font-size:13pt;color:#A8A096;margin-top:5mm;max-width:130mm}
 .divider svg{width:150mm;height:auto;margin:0 auto}
-.divider .n{font-family:'Michroma';font-size:60pt;color:#1A1714;line-height:1}
+.divider .n{font-family:'Archivo';font-size:60pt;color:#1A1714;line-height:1}
 .band{height:3mm;border-radius:2mm;margin:0 0 6mm}
 .mk{display:flex;gap:3.5mm;padding:2.1mm 0;border-bottom:.35pt solid #E4DED2;page-break-inside:avoid}
-.mk .dot{width:8mm;height:8mm;border-radius:50%;flex:none;margin-top:.5mm;display:flex;align-items:center;justify-content:center;font-family:'Michroma';font-size:6.4pt;color:#fff}
+.mk .dot{width:8mm;height:8mm;border-radius:50%;flex:none;margin-top:.5mm;display:flex;align-items:center;justify-content:center;font-family:'Archivo';font-size:6.4pt;color:#fff}
 .mk .body{flex:1}
-.mk b{font-family:'Michroma';font-size:6.9pt;letter-spacing:.05em;color:#1A1714;display:block;margin-bottom:1mm}
+.mk b{font-family:'Archivo';font-size:6.9pt;letter-spacing:.05em;color:#1A1714;display:block;margin-bottom:1mm}
 .mk p{margin:0 0 .7mm;font-size:8.9pt;line-height:1.42}
-.mk i{font-style:normal;font-family:'Michroma';font-size:5.8pt;letter-spacing:.06em}
+.mk i{font-style:normal;font-family:'Archivo';font-size:5.8pt;letter-spacing:.06em}
 .lab{border:.4pt solid #E4DED2;border-left:2.5mm solid #7A4A2E;border-radius:1.5mm;padding:4mm 4mm 4mm 5mm;margin:3mm 0;page-break-inside:avoid}
 .lab h3{margin-top:0;color:#1A1714}
 .lab.rec{background:rgba(122,74,46,.06)}
 .rulecard{display:flex;gap:4mm;padding:3mm 0;border-bottom:.35pt solid #E4DED2}
-.rulecard .num{font-family:'Michroma';font-size:14pt;color:#2A78D6;width:12mm;flex:none;line-height:1}
-.rulecard b{font-family:'Michroma';font-size:7pt;letter-spacing:.05em;color:#1A1714;display:block;margin-bottom:1mm}
+.rulecard .num{font-family:'Archivo';font-size:14pt;color:#2A78D6;width:12mm;flex:none;line-height:1}
+.rulecard b{font-family:'Archivo';font-size:7pt;letter-spacing:.05em;color:#1A1714;display:block;margin-bottom:1mm}
 .rulecard p{margin:0;font-size:9.4pt}
 .four{display:flex;gap:3mm;margin:4mm 0}
 .four>div{flex:1;border-radius:1.5mm;padding:3.5mm 3mm;color:#fff}
@@ -143,7 +143,7 @@ def tests_doc():
 
 {D.footer_mark()}
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">YOUR TESTS, EXPLAINED</div>
   <div class="s">WHAT WE MEASURE AND WHY</div>
@@ -219,7 +219,7 @@ def tests_doc():
   <b style="color:#1BAF7A">RESERVE</b> &nbsp; 25-OH vitamin D, ferritin, iron and TIBC, vitamin B12, folate, RBC magnesium, albumin<br>
   <span style="color:#6E655C">HOMA-IR and the ratios are calculated, not drawn.</span></p>
   <p class="small" style="margin-top:4mm"><b>On 25-OH vitamin D.</b> Vitamin D comes from sunlight first and from cold-water fish second (sardines, herring, mackerel, salmon). If a winter blood test shows the level has fallen and sun is not available, D3 may be needed to bring it back up. That is the last step, not the first.</p>
-  <div class="rule" style="margin-top:6mm">The Human Battery Project is an educational wellness program, not medical treatment. It does not diagnose or treat any condition. Any result outside the laboratory's reference range is referred to a physician.</div>
+  <div class="rule" style="margin-top:6mm">{D.PROGRAM_NAME_TM} is an educational wellness program, not medical treatment. It does not diagnose or treat any condition. Any result outside the laboratory's reference range is referred to a physician.</div>
 </div>
 
 </body></html>"""

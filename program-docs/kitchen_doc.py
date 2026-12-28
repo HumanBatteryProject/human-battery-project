@@ -33,11 +33,14 @@ FIELD, INK_ON_FIELD = "#0E1424", "#F6F1E7"
 # The mark, the trademark beside it and the clear space all come from design.py,
 # which is the single implementation. The measured fractions and the ruling behind
 # them are in brand/DAWN-NOTES.md.
-from design import (WORDMARK_DARK, WORDMARK_INK, TM_FOR, cap_mm, mark, mark_css,
+from design import (LOCKUP_DARK, WORDMARK_INK, wordmark_for, cap_mm, mark, mark_css,
                     font_faces, PROGRAM_NAME_TM)
 
 COVER_W = 90.0     # mm, the mark on the dark title page
-FOOTER_W = 26.0    # mm, the mark in the footer of every inside page
+# 34mm, raised from 26mm on 2026-12-28. 26mm is 98 CSS px and mark-spec.json
+# puts the wordmark minimum at 110px. 34mm is 128px: over the minimum, under
+# the 140px threshold, so wordmark_for() hands back the -small- cut.
+FOOTER_W = 34.0    # mm, the mark in the footer of every inside page
 
 
 CSS = f"""
@@ -156,9 +159,9 @@ def build():
     parts = [f"{count_word(len(per[k])).lower()} for {t.lower()}"
              for k, t, _ in SECTIONS if per[k]]
     out = [f"<meta charset='utf-8'><style>{CSS}</style>",
-           f"<div id='footmark'>{mark(WORDMARK_INK, FOOTER_W)}</div>",
+           f"<div id='footmark'>{mark(wordmark_for(FOOTER_W), FOOTER_W)}</div>",
            "<div class='title'>",
-           f"<div class='covermark'>{mark(WORDMARK_DARK, COVER_W)}</div>",
+           f"<div class='covermark'>{mark(LOCKUP_DARK, COVER_W)}</div>",
            "<h1>The Battery Kitchen</h1>",
            f"<p>{count_word(len(recs))} meals built only from the approved list in "
            f"your Dietary Guidelines. "

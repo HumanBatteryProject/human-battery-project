@@ -454,30 +454,30 @@ body{margin:0;font-family:'Spectral',Georgia,serif;font-size:10.2pt;line-height:
 .page:last-child{page-break-after:auto}
 .cover{page:cover;background:#0E1424;color:#F6F1E7;height:279.4mm;width:215.9mm;padding:0 22mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .cover .mk{width:82mm;margin-bottom:12mm}
-.cover .t{font-family:'Michroma';font-size:19pt;letter-spacing:.06em;margin-bottom:4mm;color:#fff}
-.cover .s{font-family:'Michroma';font-size:8pt;letter-spacing:.24em;color:#7A4A2E}
+.cover .t{font-family:'Archivo';font-size:19pt;letter-spacing:.06em;margin-bottom:4mm;color:#fff}
+.cover .s{font-family:'Archivo';font-size:8pt;letter-spacing:.24em;color:#7A4A2E}
 .cover .rule{width:30mm;height:.5pt;background:#7A4A2E;margin:8mm auto}
 .cover .tag{font-family:'Spectral';font-size:11pt;color:#A8A096;font-style:italic;margin-top:10mm}
-h1{font-family:'Michroma';font-size:13pt;font-weight:400;margin:0 0 3mm;line-height:1.3;color:#1A1714}
-h2{font-family:'Michroma';font-size:8.6pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4mm;padding-bottom:1.8mm;border-bottom:.4pt solid #E4DED2;color:#1A1714}
-h3{font-family:'Michroma';font-size:7.4pt;font-weight:400;letter-spacing:.05em;margin:4.5mm 0 1.4mm;color:#2A78D6}
+h1{font-family:'Archivo';font-size:13pt;font-weight:400;margin:0 0 3mm;line-height:1.3;color:#1A1714}
+h2{font-family:'Archivo';font-size:8.6pt;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4mm;padding-bottom:1.8mm;border-bottom:.4pt solid #E4DED2;color:#1A1714}
+h3{font-family:'Archivo';font-size:7.4pt;font-weight:400;letter-spacing:.05em;margin:4.5mm 0 1.4mm;color:#2A78D6}
 p{margin:0 0 2.6mm}
-.kicker{font-family:'Michroma';font-size:6.4pt;letter-spacing:.22em;color:#6E655C;margin:0 0 3mm}
+.kicker{font-family:'Archivo';font-size:6.4pt;letter-spacing:.22em;color:#6E655C;margin:0 0 3mm}
 .lede{font-size:11.4pt;line-height:1.45;color:#1C2742;margin-bottom:4mm}
-.seq{font-family:'Michroma';font-size:8pt;letter-spacing:.08em;color:#2A78D6;margin:3mm 0 5mm;text-align:center}
+.seq{font-family:'Archivo';font-size:8pt;letter-spacing:.08em;color:#2A78D6;margin:3mm 0 5mm;text-align:center}
 .why{font-size:9.6pt;color:#6E655C;margin-bottom:3.5mm}
 .rule{border-left:2px solid #7A4A2E;padding:2mm 0 2mm 4mm;margin:4mm 0;font-size:9.6pt;color:#6E655C}
 table{width:100%;border-collapse:collapse;margin-top:2mm}
 th,td{text-align:left;vertical-align:top;padding:2.2mm 2.4mm;border-bottom:.35pt solid #E4DED2;font-size:9.2pt}
-th{font-family:'Michroma';font-size:6.4pt;letter-spacing:.06em;color:#6E655C;width:26mm;padding-top:2.8mm}
+th{font-family:'Archivo';font-size:6.4pt;letter-spacing:.06em;color:#6E655C;width:26mm;padding-top:2.8mm}
 .phase{display:flex;gap:5mm;padding:3mm 0;border-bottom:.35pt solid #E4DED2}
-.phase .d{font-family:'Michroma';font-size:6.8pt;letter-spacing:.06em;color:#2A78D6;width:26mm;flex:none;padding-top:.6mm}
+.phase .d{font-family:'Archivo';font-size:6.8pt;letter-spacing:.06em;color:#2A78D6;width:26mm;flex:none;padding-top:.6mm}
 .phase p{margin:0;font-size:9.6pt}
 ul.check{list-style:none;padding:0;margin:3mm 0 0;columns:2;column-gap:8mm}
 ul.check li{font-size:9.4pt;padding:1.6mm 0;break-inside:avoid;display:flex;gap:2.4mm;align-items:flex-start}
 .box{width:3.4mm;height:3.4mm;border:.5pt solid #6E655C;border-radius:.6mm;flex:none;margin-top:1mm}
 .small{font-size:8.6pt;color:#6E655C;line-height:1.5}
-.tier-pill{display:inline-block;font-family:'Michroma';font-size:7pt;letter-spacing:.12em;padding:1.6mm 3mm;border:.5pt solid #7A4A2E;color:#7A4A2E;border-radius:1mm;margin-bottom:5mm}
+.tier-pill{display:inline-block;font-family:'Archivo';font-size:7pt;letter-spacing:.12em;padding:1.6mm 3mm;border:.5pt solid #7A4A2E;color:#7A4A2E;border-radius:1mm;margin-bottom:5mm}
 """)
 
 TIERS = {
@@ -494,7 +494,7 @@ def render_tier(key):
 
 {D.footer_mark()}
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">{name}</div>
   <div class="s">NINETY-DAY PROTOCOL</div>
@@ -553,7 +553,7 @@ def render_tier(key):
   <h1>Daily checklist</h1>
   <p class="small">This is what goes in the log. Under a minute.</p>
   {checklist_by_pillar(key)}
-  <div class="rule" style="margin-top:10mm">The Human Battery Project is an educational wellness program, not medical treatment. It does not diagnose or treat any condition and does not replace your physician. Any laboratory result outside the reference range is referred to a physician. If you take prescription medication, review any change to your eating window, and any sauna or cold exposure, with your prescriber before starting. Stop and seek medical care for chest pain, fainting, or any new symptom that concerns you.</div>
+  <div class="rule" style="margin-top:10mm">{D.PROGRAM_NAME_TM} is an educational wellness program, not medical treatment. It does not diagnose or treat any condition and does not replace your physician. Any laboratory result outside the reference range is referred to a physician. If you take prescription medication, review any change to your eating window, and any sauna or cold exposure, with your prescriber before starting. Stop and seek medical care for chest pain, fainting, or any new symptom that concerns you.</div>
 </div>
 
 </body></html>"""
@@ -572,7 +572,7 @@ if __name__ == '__main__':
 
 DIET_HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}
 .food{{display:flex;gap:4mm;padding:2.4mm 0;border-bottom:.35pt solid #E4DED2}}
-.food b{{font-family:'Michroma';font-size:6.6pt;letter-spacing:.05em;color:#2A78D6;width:34mm;flex:none;padding-top:.8mm}}
+.food b{{font-family:'Archivo';font-size:6.6pt;letter-spacing:.05em;color:#2A78D6;width:34mm;flex:none;padding-top:.8mm}}
 .food p{{margin:0;font-size:9.4pt}}
 .tierrow{{display:flex;gap:3mm;margin-top:3mm}}
 .tierrow>div{{flex:1;border:.4pt solid #E4DED2;border-radius:1.5mm;padding:3.2mm 3mm}}
@@ -583,7 +583,7 @@ DIET_HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}
 
 {D.footer_mark()}
 <div class="page cover">
-  {D.mark(D.WORDMARK_DARK, 82)}
+  {D.mark(D.LOCKUP_DARK, 82)}
   <div class="rule"></div>
   <div class="t">DIETARY GUIDELINES</div>
   <div class="s">ALL TIERS</div>
